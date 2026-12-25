@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cisplatin 3D Model & Explanation - Eleptron</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: #090e17;
+            color: #f8fafc;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+        .viewer-box {
+            position: relative;
+            width: 100%;
+            height: 75vh;
+            min-height: 460px;
+            background: radial-gradient(circle at 50% 45%, #17253b 0%, #0b121e 65%, #060a10 100%);
+            border-bottom: 1px solid #1e293b;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        .top-overlay {
+            position: absolute;
+            top: 16px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .title-pill {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            padding: 8px 20px;
+            border-radius: 24px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #f8fafc;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+            letter-spacing: 0.3px;
+        }
+        .legend {
+            display: flex;
+            gap: 16px;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            padding: 6px 16px;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #e2e8f0;
+        }
+        .legend span { display: flex; align-items: center; gap: 6px; }
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 6px currentColor;
+        }
+        .bottom-overlay {
+            position: absolute;
+            bottom: 16px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .hint-text {
+            font-size: 12.5px;
+            color: #94a3b8;
+            margin-bottom: 10px;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+        }
+        .controls {
+            display: flex;
+            gap: 14px;
+            pointer-events: auto;
+        }
+        .btn {
+            background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 10px 22px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45);
+            transition: transform 0.15s, filter 0.15s;
+        }
+        .btn:active {
+            transform: scale(0.95);
+            filter: brightness(0.9);
+        }
+        .content-section {
+            max-width: 650px;
+            margin: 0 auto;
+            padding: 24px 16px 40px 16px;
+            line-height: 1.65;
+        }
+        .section-title {
+            border-left: 4px solid #38bdf8;
+            padding-left: 12px;
+            color: #ffffff;
+            font-size: 20px;
+            margin-bottom: 18px;
+        }
+        .card {
+            background-color: #131c2e;
+            border: 1px solid #26334d;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+        }
+        .card h3 { margin: 0 0 6px 0; font-size: 16px; }
+        .card p { margin: 0; font-size: 14.5px; color: #cbd5e1; }
+        .footnote {
+            margin-top: 24px;
+            padding-top: 12px;
+            border-top: 1px solid #1e293b;
+            font-size: 12px;
+            color: #64748b;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="viewer-box" id="viewerBox">
+        <div class="top-overlay">
+            <div class="title-pill">Cisplatin: <i>cis</i>-[Pt(NH<sub>3</sub>)<sub>2</sub>Cl<sub>2</sub>]</div>
+            <div class="legend">
+                <span><i class="dot" style="background:#94a3b8; color:#94a3b8;"></i> Pt</span>
+                <span><i class="dot" style="background:#22c55e; color:#22c55e;"></i> Cl</span>
+                <span><i class="dot" style="background:#3b82f6; color:#3b82f6;"></i> N</span>
+                <span><i class="dot" style="background:#f8fafc; color:#f8fafc;"></i> H</span>
+            </div>
+        </div>
+
+        <canvas id="molCanvas"></canvas>
+
+        <div class="bottom-overlay">
+            <div class="hint-text">আঙুল দিয়ে ঘোরান • দুই আঙুলে জুম করুন</div>
+            <div class="controls">
+                <button class="btn" id="toggleBtn">Pause / Play</button>
+                <button class="btn" id="resetBtn">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="content-section">
+        <h2 class="section-title">সিসপ্লাটিন-এর গঠন ও বৈশিষ্ট্য (Structure &amp; Properties)</h2>
+
+        <div class="card">
+            <h3 style="color: #38bdf8;">⚪ রাসায়নিক সংকেত ও IUPAC নাম</h3>
+            <p>এর রাসায়নিক সংকেত হলো <b>[Pt(NH<sub>3</sub>)<sub>2</sub>Cl<sub>2</sub>]</b> এবং IUPAC নাম <b><i>cis</i>-diamminedichloridoplatinum(II)</b>। এটি একটি জটিল বা সবর্গীয় যৌগ (Coordination Compound)।</p>
+        </div>
+
+        <div class="card">
+            <h3 style="color: #fb923c;">🟠 জ্যামিতিক গঠন (Square Planar Geometry)</h3>
+            <p>কেন্দ্রীয় পরমাণু <b>Pt<sup>2+</sup></b> আয়নে <b>dsp<sup>2</sup></b> সংকরায়ন (Hybridization) ঘটার ফলে এর আকৃতি <b>সমতলীয় বর্গাকার (Square Planar)</b> হয় এবং সন্নিবেশ বন্ধন কোণ <b>90°</b> থাকে।</p>
+        </div>
+
+        <div class="card">
+            <h3 style="color: #facc15;">🟡 <i>cis</i>-বিন্যাস ও ধ্রুবীয়তা (Cis-Isomer &amp; Polarity)</h3>
+            <p>এতে দুটি <b>Cl<sup>-</sup></b> লিগ্যান্ড এবং দুটি <b>NH<sub>3</sub></b> লিগ্যান্ড পরস্পরের সাপেক্ষে <b>90° কোণে (একই পাশে)</b> অবস্থান করে। অপ্রতিসম গঠনের কারণে এর দ্বিমেরু ভ্রামক (Dipole Moment) শূন্য নয়, অর্থাৎ এটি একটি <b>ধ্রুবীয় (Polar)</b> অণু।</p>
+        </div>
+
+        <div class="card">
+            <h3 style="color: #4ade80;">🟢 চিকিৎসা বিজ্ঞানে ব্যবহার (Anti-Cancer Drug)</h3>
+            <p>সিসপ্লাটিন একটি অত্যন্ত গুরুত্বপূর্ণ <b>কেমোথেরাপি (Chemotherapy)</b> ওষুধ, যা ক্যান্সার কোষের DNA-এর সাথে যুক্ত হয়ে কোষ বিভাজন বন্ধ করে দেয়। (উল্লেখ্য, এর <i>trans</i>-সমাবয়ব অর্থাৎ Transplatin ক্যান্সার চিকিৎসায় কার্যকর নয়)।</p>
+        </div>
+
+        <div class="footnote">
+            This is for informational purposes only. For medical advice or diagnosis, consult a professional. AI responses may include mistakes.
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('molCanvas');
+        const ctx = canvas.getContext('2d');
+        const box = document.getElementById('viewerBox');
+
+        let width, height, dpr;
+        function resize() {
+            dpr = window.devicePixelRatio || 1;
+            width = box.clientWidth;
+            height = box.clientHeight;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Realistic 3D coordinates for Square Planar Cisplatin
+        const atoms = [
+            { id: 0, el: 'Pt', x: 0, y: 0, z: 0, r: 34, cLight: '#f1f5f9', cMid: '#94a3b8', cDark: '#334155', glow: 'rgba(148,163,184,0.35)' },
+            // Two Cl atoms (cis - 90 deg apart)
+            { id: 1, el: 'Cl', x: -1.75, y: 1.55, z: 0, r: 27, cLight: '#86efac', cMid: '#16a34a', cDark: '#052e16', glow: 'rgba(34,197,94,0.4)' },
+            { id: 2, el: 'Cl', x: 1.75, y: 1.55, z: 0, r: 27, cLight: '#86efac', cMid: '#16a34a', cDark: '#052e16', glow: 'rgba(34,197,94,0.4)' },
+            // Two N atoms (cis - 90 deg apart)
+            { id: 3, el: 'N', x: -1.5, y: -1.35, z: 0, r: 21, cLight: '#93c5fd', cMid: '#2563eb', cDark: '#172554', glow: 'rgba(59,130,246,0.4)' },
+            { id: 4, el: 'N', x: 1.5, y: -1.35, z: 0, r: 21, cLight: '#93c5fd', cMid: '#2563eb', cDark: '#172554', glow: 'rgba(59,130,246,0.4)' },
+            // Tetrahedral Hydrogens on N1
+            { id: 5, el: 'H', x: -2.35, y: -1.0, z: 0.65, r: 13, cLight: '#ffffff', cMid: '#e2e8f0', cDark: '#64748b', glow: 'rgba(255,255,255,0.25)' },
+            { id: 6, el: 'H', x: -1.65, y: -2.3, z: -0.55, r: 13, cLight: '#ffffff', cMid: '#e2e8f0', cDark: '#64748b', glow: 'rgba(255,255,255,0.25)' },
+            { id: 7, el: 'H', x: -1.15, y: -1.3, z: -0.98, r: 13, cLight: '#ffffff', cMid: '#e2e8f0', cDark: '#64748b', glow: 'rgba(255,255,255,0.25)' },
+            // Tetrahedral Hydrogens on N2
+            { id: 8, el: 'H', x: 2.35, y: -1.0, z: 0.65, r: 13, cLight: '#ffffff', cMid: '#e2e8f0', cDark: '#64748b', glow: 'rgba(255,255,255,0.25)' },
+            { id: 9, el: 'H', x: 1.65, y: -2.3, z: -0.55, r: 13, cLight: '#ffffff', cMid: '#e2e8f0', cDark: '#64748b', glow: 'rgba(255,255,255,0.25)' },
+            { id: 10, el: 'H', x: 1.15, y: -1.3, z: -0.98, r: 13, cLight: '#ffffff', cMid: '#e2e8f0', cDark: '#64748b', glow: 'rgba(255,255,255,0.25)' }
+        ];
+
+        const bonds = [
+            { a: 0, b: 1, thick: 8.5 },
+            { a: 0, b: 2, thick: 8.5 },
+            { a: 0, b: 3, thick: 8.0 },
+            { a: 0, b: 4, thick: 8.0 },
+            { a: 3, b: 5, thick: 5.0 },
+            { a: 3, b: 6, thick: 5.0 },
+            { a: 3, b: 7, thick: 5.0 },
+            { a: 4, b: 8, thick: 5.0 },
+            { a: 4, b: 9, thick: 5.0 },
+            { a: 4, b: 10, thick: 5.0 }
+        ];
+
+        let rotX = 0.52, rotY = -0.38, zoom = 64;
+        let autoRotate = true;
+        let isDragging = false, lastX = 0, lastY = 0, lastPinchDist = 0;
+
+        document.getElementById('toggleBtn').onclick = () => { autoRotate = !autoRotate; };
+        document.getElementById('resetBtn').onclick = () => {
+            rotX = 0.52;
+            rotY = -0.38;
+            zoom = 64;
+            autoRotate = true;
+        };
+
+        canvas.addEventListener('pointerdown', e => {
+            isDragging = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+        });
+        window.addEventListener('pointerup', () => { isDragging = false; });
+        canvas.addEventListener('pointermove', e => {
+            if (!isDragging) return;
+            const dx = e.clientX - lastX;
+            const dy = e.clientY - lastY;
+            rotY += dx * 0.011;
+            rotX += dy * 0.011;
+            lastX = e.clientX;
+            lastY = e.clientY;
+        });
+
+        canvas.addEventListener('touchstart', e => {
+            if (e.touches.length === 2) {
+                isDragging = false;
+                lastPinchDist = Math.hypot(
+                    e.touches[0].clientX - e.touches[1].clientX,
+                    e.touches[0].clientY - e.touches[1].clientY
+                );
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', e => {
+            if (e.touches.length === 2) {
+                const dist = Math.hypot(
+                    e.touches[0].clientX - e.touches[1].clientX,
+                    e.touches[0].clientY - e.touches[1].clientY
+                );
+                zoom += (dist - lastPinchDist) * 0.28;
+                zoom = Math.max(32, Math.min(135, zoom));
+                lastPinchDist = dist;
+            }
+        }, { passive: true });
+
+        function project(x, y, z) {
+            let y1 = y * Math.cos(rotX) - z * Math.sin(rotX);
+            let z1 = y * Math.sin(rotX) + z * Math.cos(rotX);
+            let x2 = x * Math.cos(rotY) + z1 * Math.sin(rotY);
+            let z2 = -x * Math.sin(rotY) + z1 * Math.cos(rotY);
+
+            const fov = 5.2;
+            const perspective = fov / (fov + z2 * 0.35);
+            const scale = zoom * perspective;
+            return {
+                px: width / 2 + x2 * scale,
+                py: height / 2 + y1 * scale,
+                z: z2,
+                scale: scale / 64
+            };
+        }
+
+        // Draw realistic 3D metallic cylinder for bonds
+        function drawCylinderBond(p1, p2, baseThick) {
+            const dx = p2.px - p1.px;
+            const dy = p2.py - p1.py;
+            const len = Math.hypot(dx, dy);
+            if (len < 1) return;
+
+            const nx = -dy / len;
+            const ny = dx / len;
+
+            const r1 = Math.max(2.5, baseThick * p1.scale);
+            const r2 = Math.max(2.5, baseThick * p2.scale);
+
+            const grad = ctx.createLinearGradient(
+                p1.px + nx * r1, p1.py + ny * r1,
+                p1.px - nx * r1, p1.py - ny * r1
+            );
+            grad.addColorStop(0.0, '#475569');
+            grad.addColorStop(0.28, '#e2e8f0');
+            grad.addColorStop(0.55, '#94a3b8');
+            grad.addColorStop(1.0, '#1e293b');
+
+            ctx.beginPath();
+            ctx.moveTo(p1.px + nx * r1, p1.py + ny * r1);
+            ctx.lineTo(p2.px + nx * r2, p2.py + ny * r2);
+            ctx.lineTo(p2.px - nx * r2, p2.py - ny * r2);
+            ctx.lineTo(p1.px - nx * r1, p1.py - ny * r1);
+            ctx.closePath();
+
+            ctx.fillStyle = grad;
+            ctx.fill();
+        }
+
+        // Draw glossy 3D shaded sphere for atoms
+        function drawGlossyAtom(p) {
+            const rad = Math.max(7, p.r * p.scale);
+
+            // Subtle ambient glow
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(p.px, p.py, rad * 1.18, 0, Math.PI * 2);
+            ctx.fillStyle = p.glow;
+            ctx.fill();
+            ctx.restore();
+
+            // 3D Sphere gradient
+            const grad = ctx.createRadialGradient(
+                p.px - rad * 0.35, p.py - rad * 0.35, rad * 0.06,
+                p.px, p.py, rad
+            );
+            grad.addColorStop(0.0, p.cLight);
+            grad.addColorStop(0.38, p.cMid);
+            grad.addColorStop(0.88, p.cDark);
+            grad.addColorStop(1.0, '#090d16');
+
+            ctx.beginPath();
+            ctx.arc(p.px, p.py, rad, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Specular highlight reflection
+            ctx.beginPath();
+            ctx.ellipse(
+                p.px - rad * 0.32, p.py - rad * 0.34,
+                rad * 0.24, rad * 0.14,
+                -Math.PI / 4, 0, Math.PI * 2
+            );
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+            ctx.fill();
+
+            // Element symbol label
+            ctx.fillStyle = p.el === 'H' ? '#0f172a' : '#ffffff';
+            ctx.font = `700 ${Math.max(10, Math.round(rad * 0.72))}px -apple-system, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            if (p.el !== 'H') {
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+                ctx.shadowBlur = 4;
+            }
+            ctx.fillText(p.el, p.px, p.py + 0.5);
+            ctx.shadowBlur = 0;
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, width, height);
+            if (autoRotate && !isDragging) rotY += 0.008;
+
+            const proj = atoms.map(a => ({ ...a, ...project(a.x, a.y, a.z) }));
+
+            // Translucent Square Planar Highlight with glowing dashed border
+            const planePts = [proj[1], proj[2], proj[4], proj[3]];
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(planePts[0].px, planePts[0].py);
+            for (let i = 1; i < 4; i++) {
+                ctx.lineTo(planePts[i].px, planePts[i].py);
+            }
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.09)';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+            ctx.lineWidth = 1.3;
+            ctx.setLineDash([5, 5]);
+            ctx.stroke();
+            ctx.restore();
+
+            // Depth-sorted rendering list (Painter's algorithm)
+            const renderList = [];
+            bonds.forEach(b => {
+                const p1 = proj[b.a];
+                const p2 = proj[b.b];
+                renderList.push({
+                    type: 'bond',
+                    p1,
+                    p2,
+                    thick: b.thick,
+                    z: (p1.z + p2.z) / 2
+                });
+            });
+            proj.forEach(p => {
+                renderList.push({ type: 'atom', p, z: p.z });
+            });
+
+            renderList.sort((a, b) => b.z - a.z);
+
+            renderList.forEach(item => {
+                if (item.type === 'bond') {
+                    drawCylinderBond(item.p1, item.p2, item.thick);
+                } else {
+                    drawGlossyAtom(item.p);
+                }
+            });
+
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+</html>
