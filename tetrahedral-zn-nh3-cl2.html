@@ -1,464 +1,1181 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Tetrahedral [Zn(NH3)2Cl2] 3D</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            touch-action: none;
-            user-select: none;
-        }
-        canvas {
-            display: block;
-            width: 100vw;
-            height: 100vh;
-        }
-        #header {
-            position: fixed;
-            top: 16px;
-            left: 50%;
-            transform: translateX(-50%);
-            color: #f8fafc;
-            font-size: 15px;
-            font-weight: 600;
-            background: rgba(15, 23, 42, 0.8);
-            padding: 8px 16px;
-            border-radius: 24px;
-            border: 1px solid rgba(148, 163, 184, 0.25);
-            z-index: 10;
-            white-space: nowrap;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-        }
-        #subinfo {
-            position: fixed;
-            top: 58px;
-            left: 50%;
-            transform: translateX(-50%);
-            color: #38bdf8;
-            font-size: 12px;
-            font-weight: 500;
-            background: rgba(15, 23, 42, 0.65);
-            padding: 4px 12px;
-            border-radius: 14px;
-            z-index: 10;
-            white-space: nowrap;
-        }
-        #legend {
-            position: fixed;
-            top: 90px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 12px;
-            background: rgba(15, 23, 42, 0.6);
-            padding: 5px 14px;
-            border-radius: 16px;
-            font-size: 12px;
-            color: #cbd5e1;
-            z-index: 10;
-            white-space: nowrap;
-        }
-        .dot {
-            display: inline-block;
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-            margin-right: 4px;
-        }
-        #controls {
-            position: fixed;
-            bottom: 22px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            gap: 10px;
-            z-index: 10;
-            flex-wrap: wrap;
-            justify-content: center;
-            width: 94%;
-        }
-        button {
-            padding: 9px 14px;
-            font-size: 13px;
-            border: 1px solid rgba(255,255,255,0.15);
-            border-radius: 10px;
-            background: rgba(37, 99, 235, 0.9);
-            color: white;
-            font-weight: 600;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-        }
-        button.secondary {
-            background: rgba(30, 41, 59, 0.9);
-            border: 1px solid rgba(148, 163, 184, 0.35);
-        }
-        button:active {
-            transform: scale(0.96);
-        }
-        #hint {
-            position: fixed;
-            bottom: 68px;
-            left: 50%;
-            transform: translateX(-50%);
-            color: #94a3b8;
-            font-size: 12px;
-            white-space: nowrap;
-            z-index: 10;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tetrahedral [Zn(NH₃)₂Cl₂] 3D Model & Explanation - Eleptron</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #070b14;
+      color: #e2e8f0;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(7, 11, 20, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(168, 85, 247, 0.22);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #38bdf8;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .brand-tag {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.6px;
+    }
+
+    /* 72vh Fixed Interactive True-WebGL 3D Viewport */
+    .viewer-wrapper {
+      position: relative;
+      width: 100%;
+      height: 72vh;
+      background: radial-gradient(circle at 50% 45%, #191636 0%, #070b14 78%, #04060c 100%);
+      border-bottom: 1px solid rgba(168, 85, 247, 0.25);
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
+
+    #glCanvas, #labelCanvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    #labelCanvas {
+      pointer-events: none;
+    }
+
+    .viewer-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(15, 23, 42, 0.74);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      color: #e2e8f0;
+      pointer-events: none;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.45);
+    }
+
+    .viewer-badge strong {
+      color: #c084fc;
+    }
+
+    /* Legend Overlay */
+    .legend-box {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(15, 23, 42, 0.74);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 8px 11px;
+      border-radius: 12px;
+      font-size: 0.74rem;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      pointer-events: none;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.45);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #e2e8f0;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.3);
+    }
+
+    .dot-zn { background: radial-gradient(circle at 30% 30%, #e9d5ff, #9333ea); }
+    .dot-cl { background: radial-gradient(circle at 30% 30%, #86efac, #16a34a); }
+    .dot-n  { background: radial-gradient(circle at 30% 30%, #93c5fd, #2563eb); }
+    .dot-h  { background: radial-gradient(circle at 30% 30%, #ffffff, #cbd5e1); }
+
+    /* Controls Bar */
+    .controls-bar {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+      width: max-content;
+      max-width: 96%;
+    }
+
+    .ctrl-btn {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(10px);
+      color: #f8fafc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .ctrl-btn.cage-active {
+      border-color: rgba(192, 132, 252, 0.65);
+      background: rgba(88, 28, 135, 0.35);
+      color: #f3e8ff;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.95);
+    }
+
+    .hint-text {
+      position: absolute;
+      bottom: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.74rem;
+      color: #94a3b8;
+      background: rgba(15, 23, 42, 0.68);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      padding: 3px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Educational Content Container */
+    .content-container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 22px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .hero-header {
+      background: linear-gradient(135deg, rgba(46, 16, 101, 0.55), rgba(15, 23, 42, 0.96));
+      border: 1px solid rgba(168, 85, 247, 0.32);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .hero-header h1 {
+      font-size: 1.4rem;
+      color: #f8fafc;
+      margin-bottom: 4px;
+    }
+
+    .formula-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      color: #d8b4fe;
+      font-family: monospace;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .card {
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    .card h2 {
+      font-size: 1.12rem;
+      color: #38bdf8;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p {
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .card ul {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: #cbd5e1;
+      font-size: 0.94rem;
+    }
+
+    .card li strong {
+      color: #f1f5f9;
+    }
+
+    .highlight-box {
+      background: rgba(168, 85, 247, 0.12);
+      border-left: 3px solid #a855f7;
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+      margin-top: 10px;
+      font-size: 0.92rem;
+      color: #e9d5ff;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .info-stat {
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .info-stat span {
+      display: block;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    .info-stat strong {
+      font-size: 0.95rem;
+      color: #f8fafc;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.87rem;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    th {
+      color: #38bdf8;
+      background: rgba(30, 41, 59, 0.65);
+      font-weight: 600;
+    }
+
+    td {
+      color: #cbd5e1;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 8px;
+    }
+  </style>
 </head>
 <body>
-    <div id="header">চতুস্তলকীয় যৌগ: [Zn(NH₃)₂Cl₂]</div>
-    <div id="subinfo">সব বন্ধন কোণ = 109.5° (সিস-ট্রান্স নেই)</div>
-    <div id="legend">
-        <span><i class="dot" style="background:#a855f7;"></i>Zn</span>
-        <span><i class="dot" style="background:#22c55e;"></i>Cl</span>
-        <span><i class="dot" style="background:#3b82f6;"></i>N</span>
-        <span><i class="dot" style="background:#e2e8f0;"></i>H</span>
+
+  <!-- Top Navigation -->
+  <header class="top-bar">
+    <a href="index.html" class="back-btn">← Home</a>
+    <span class="brand-tag">🧪 ELEPTRON 3D</span>
+  </header>
+
+  <!-- Fixed 72vh Interactive True-WebGL 3D Box -->
+  <section class="viewer-wrapper" id="viewerBox">
+    <canvas id="glCanvas"></canvas>
+    <canvas id="labelCanvas"></canvas>
+
+    <div class="viewer-badge">
+      <strong>Tetrahedral</strong> • 109.5° (সিস-ট্রান্স নেই)
     </div>
-    <div id="hint">আঙুল দিয়ে ঘোরান • দুই আঙুলে জুম করুন</div>
-    <div id="controls">
-        <button id="toggleBtn">Pause / Play</button>
-        <button id="cageBtn" class="secondary">চতুস্তলক খাঁচা: ON</button>
-        <button id="resetBtn" class="secondary">Reset</button>
+
+    <div class="legend-box">
+      <div class="legend-item"><span class="dot dot-zn"></span> Zn (Zinc)</div>
+      <div class="legend-item"><span class="dot dot-cl"></span> Cl (Chlorine)</div>
+      <div class="legend-item"><span class="dot dot-n"></span> N (Nitrogen)</div>
+      <div class="legend-item"><span class="dot dot-h"></span> H (Hydrogen)</div>
     </div>
-    <canvas id="canvas"></canvas>
 
-    <script>
-        (function() {
-            const canvas = document.getElementById('canvas');
-            const ctx = canvas.getContext('2d');
+    <div class="hint-text">আঙুল দিয়ে ঘোরান • দু'আঙুলে যত খুশি জুম করুন</div>
 
-            let width = 360, height = 640, scaleFactor = 75;
+    <div class="controls-bar">
+      <button class="ctrl-btn" id="toggleBtn" type="button">⏸ Pause</button>
+      <button class="ctrl-btn cage-active" id="cageBtn" type="button">খাঁচা: ON</button>
+      <button class="ctrl-btn" id="resetBtn" type="button">↺ Reset</button>
+    </div>
+  </section>
 
-            function resize() {
-                width = window.innerWidth || document.documentElement.clientWidth || 360;
-                height = window.innerHeight || document.documentElement.clientHeight || 640;
-                const dpr = Math.min(window.devicePixelRatio || 1, 3);
-                canvas.width = width * dpr;
-                canvas.height = height * dpr;
-                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                scaleFactor = Math.max(55, Math.min(width, height) * 0.19);
-            }
+  <!-- Educational Notes (Dark Card Design - Bengali + English) -->
+  <main class="content-container">
 
-            window.addEventListener('resize', resize);
-            window.addEventListener('load', resize);
-            resize();
+    <div class="hero-header">
+      <h1>Tetrahedral Complex (চতুস্তলকীয় যৌগ)</h1>
+      <p style="color:#cbd5e1; font-size:0.92rem;">Diamminedichlorozinc(II) • Absence of Geometrical Isomerism</p>
+      <span class="formula-pill">[Zn(NH₃)₂Cl₂]</span>
+    </div>
 
-            const atoms = [{"x": 0.0, "y": 0.0, "z": 0.0, "r": 0.56, "cLight": "#e9d5ff", "cMid": "#9333ea", "cDark": "#581c87", "cRim": "#2e1065", "sym": "Zn", "tColor": "#ffffff"}, {"x": 1.241, "y": 1.241, "z": 1.241, "r": 0.46, "cLight": "#bbf7d0", "cMid": "#22c55e", "cDark": "#15803d", "cRim": "#052e16", "sym": "Cl", "tColor": "#ffffff"}, {"x": 1.241, "y": -1.241, "z": -1.241, "r": 0.46, "cLight": "#bbf7d0", "cMid": "#22c55e", "cDark": "#15803d", "cRim": "#052e16", "sym": "Cl", "tColor": "#ffffff"}, {"x": -1.184, "y": 1.184, "z": -1.184, "r": 0.4, "cLight": "#bfdbfe", "cMid": "#3b82f6", "cDark": "#1d4ed8", "cRim": "#172554", "sym": "N", "tColor": "#ffffff"}, {"x": -1.184, "y": -1.184, "z": 1.184, "r": 0.4, "cLight": "#bfdbfe", "cMid": "#3b82f6", "cDark": "#1d4ed8", "cRim": "#172554", "sym": "N", "tColor": "#ffffff"}, {"x": -1.341, "y": 0.776, "z": -1.906, "r": 0.23, "cLight": "#ffffff", "cMid": "#e2e8f0", "cDark": "#94a3b8", "cRim": "#475569", "sym": "H", "tColor": "#0f172a"}, {"x": -1.906, "y": 1.341, "z": -0.776, "r": 0.23, "cLight": "#ffffff", "cMid": "#e2e8f0", "cDark": "#94a3b8", "cRim": "#475569", "sym": "H", "tColor": "#0f172a"}, {"x": -0.776, "y": 1.906, "z": -1.341, "r": 0.23, "cLight": "#ffffff", "cMid": "#e2e8f0", "cDark": "#94a3b8", "cRim": "#475569", "sym": "H", "tColor": "#0f172a"}, {"x": -1.341, "y": -0.776, "z": 1.906, "r": 0.23, "cLight": "#ffffff", "cMid": "#e2e8f0", "cDark": "#94a3b8", "cRim": "#475569", "sym": "H", "tColor": "#0f172a"}, {"x": -1.906, "y": -1.341, "z": 0.776, "r": 0.23, "cLight": "#ffffff", "cMid": "#e2e8f0", "cDark": "#94a3b8", "cRim": "#475569", "sym": "H", "tColor": "#0f172a"}, {"x": -0.776, "y": -1.906, "z": 1.341, "r": 0.23, "cLight": "#ffffff", "cMid": "#e2e8f0", "cDark": "#94a3b8", "cRim": "#475569", "sym": "H", "tColor": "#0f172a"}];
-            const bonds = [[0, 1], [0, 2], [0, 3], [0, 4], [3, 5], [3, 6], [3, 7], [4, 8], [4, 9], [4, 10]];
-            const tetFaces = [[1, 2, 3], [1, 2, 4], [1, 3, 4], [2, 3, 4]];
+    <!-- Card 1: Overview & Hybridization -->
+    <article class="card">
+      <h2>১. পরিচিতি ও চতুস্তলকীয় গঠন (Overview & Structure)</h2>
+      <p>
+        <strong>[Zn(NH₃)₂Cl₂]</strong> (রাসায়নিক নাম: <em>diamminedichlorozinc(II)</em>) হলো একটি ৪-সমন্বয়ী চতুস্তলকীয় (<strong>Tetrahedral</strong>) জটিল যৌগ। এর কেন্দ্রে একটি দ্বিযোজী জিঙ্ক আয়ন (<strong>Zn²⁺</strong>) অবস্থান করে এবং এর চারপাশে দুটি <strong>Cl⁻</strong> ও দুটি <strong>NH₃</strong> লিগ্যান্ড একটি সুষম চতুস্তলকের চারটি শীর্ষবিন্দুতে সজ্জিত থাকে।
+      </p>
 
-            let rotX = 0.35;
-            let rotY = 0.50;
-            let zoom = 1.0;
-            let isRotating = true;
-            let showCage = true;
+      <div class="info-grid">
+        <div class="info-stat">
+          <span>জ্যামিতিক আকৃতি (Geometry)</span>
+          <strong>Tetrahedral (চতুস্তলকীয়)</strong>
+        </div>
+        <div class="info-stat">
+          <span>সংকরায়ন (Hybridization)</span>
+          <strong>sp³ (Zn²⁺ : 3d¹⁰ পূর্ণ)</strong>
+        </div>
+        <div class="info-stat">
+          <span>বন্ধন কোণ (Bond Angle)</span>
+          <strong>≈ 109.5° (সকল লিগ্যান্ডের মাঝে)</strong>
+        </div>
+        <div class="info-stat">
+          <span>জ্যামিতিক সমাণুতা (Isomerism)</span>
+          <strong>নেই (No Cis-Trans Isomers)</strong>
+        </div>
+      </div>
+    </article>
 
-            document.getElementById('toggleBtn').addEventListener('click', function() {
-                isRotating = !isRotating;
-            });
+    <!-- Card 2: Why sp3 Hybridization? -->
+    <article class="card">
+      <h2>২. কেন এটি Square Planar না হয়ে Tetrahedral হয়?</h2>
+      <ul>
+        <li><strong>Zn²⁺ আয়নের ইলেকট্রন বিন্যাস:</strong> জিঙ্ক (Zn, Z = 30)-এর ইলেকট্রন বিন্যাস <code>[Ar] 3d¹⁰ 4s²</code>। দুটি ইলেকট্রন ত্যাগ করে গঠিত <strong>Zn²⁺</strong> আয়নের বিন্যাস হলো <strong>3d¹⁰</strong>।</li>
+        <li><strong>ফাঁকা d-অরবিটালের অভাব:</strong> যেহেতু পাঁচটি 3d অরবিটালই ইলেকট্রন দ্বারা সম্পূর্ণ পূর্ণ (3d¹⁰), তাই <strong>dsp²</strong> সংকরায়নের জন্য কোনো খালি 3d অরবিটাল পাওয়া যায় না।</li>
+        <li><strong>sp³ সংকরায়ন:</strong> ফলে বাইরের একটি <strong>4s</strong> এবং তিনটি <strong>4p</strong> অরবিটাল মিলিত হয়ে <strong>sp³ সংকরায়ন</strong> ঘটায় এবং যৌগটি <strong>চতুস্তলকীয় (Tetrahedral)</strong> আকার ধারণ করে।</li>
+      </ul>
+    </article>
 
-            const cageBtn = document.getElementById('cageBtn');
-            cageBtn.addEventListener('click', function() {
-                showCage = !showCage;
-                cageBtn.textContent = showCage ? 'চতুস্তলক খাঁচা: ON' : 'চতুস্তলক খাঁচা: OFF';
-            });
+    <!-- Card 3: Why No Cis-Trans Isomerism? -->
+    <article class="card">
+      <h2>৩. চতুস্তলকীয় যৌগে কেন সিস-ট্রান্স (Cis-Trans) সমাণুতা নেই?</h2>
+      <p>
+        জ্যামিতিক বা সিস-ট্রান্স (Cis-Trans) সমাণুতা তৈরি হওয়ার প্রধান শর্ত হলো—বিভিন্ন অবস্থানে লিগ্যান্ডগুলোর মধ্যবর্তী <strong>দূরত্ব ও বন্ধন কোণ ভিন্ন হতে হবে</strong> (যেমন Square Planar যৌগে 90° এবং 180° দুটি ভিন্ন কোণ থাকে)।
+      </p>
+      <ul>
+        <li><strong>সমান আপেক্ষিক অবস্থান:</strong> চতুস্তলকীয় (Tetrahedral) গঠনে চারটি শীর্ষবিন্দুই একে অপরের সাপেক্ষে সম্পূর্ণ সমতুল্য (Equivalent)।</li>
+        <li><strong>সর্বত্র 109.5° কোণ:</strong> আপনি যেকোনো দুটি লিগ্যান্ডের অবস্থান অদল-বদল করলেও তাদের মধ্যবর্তী বন্ধন কোণ সর্বদা <strong>109.5°</strong>-ই থাকে।</li>
+      </ul>
+      <div class="highlight-box">
+        <strong>মূল সিদ্ধান্ত:</strong> চতুস্তলকের চারটি শীর্ষবিন্দু একে অপরের সাপেক্ষে একই দূরত্বে ও <strong>109.5° কোণে</strong> থাকায় <code>[Ma₂b₂]</code> সংকেতবিশিষ্ট কোনো চতুস্তলকীয় যৌগই (যেমন <strong>[Zn(NH₃)₂Cl₂]</strong>) <strong>সিস-ট্রান্স (Cis-Trans) সমাণুতা প্রদর্শন করে না</strong>।
+      </div>
+    </article>
 
-            document.getElementById('resetBtn').addEventListener('click', function() {
-                rotX = 0.35;
-                rotY = 0.50;
-                zoom = 1.0;
-                isRotating = true;
-            });
+    <!-- Card 4: Comparison Table -->
+    <article class="card">
+      <h2>৪. [Pt(NH₃)₂Cl₂] বনাম [Zn(NH₃)₂Cl₂] তুলনা</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>বৈশিষ্ট্য (Property)</th>
+            <th>[Pt(NH₃)₂Cl₂]</th>
+            <th>[Zn(NH₃)₂Cl₂]</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>কেন্দ্রীয় ধাতব আয়ন</strong></td>
+            <td>Pt²⁺ (5d⁸ বিন্যাস)</td>
+            <td>Zn²⁺ (3d¹⁰ পূর্ণ বিন্যাস)</td>
+          </tr>
+          <tr>
+            <td><strong>সংকরায়ন (Hybridization)</strong></td>
+            <td>dsp²</td>
+            <td>sp³</td>
+          </tr>
+          <tr>
+            <td><strong>জ্যামিতিক আকৃতি</strong></td>
+            <td>Square Planar (সমতলীয় বর্গাকার)</td>
+            <td>Tetrahedral (চতুস্তলকীয়)</td>
+          </tr>
+          <tr>
+            <td><strong>বন্ধন কোণ</strong></td>
+            <td>90° এবং 180°</td>
+            <td>সবগুলোই 109.5°</td>
+          </tr>
+          <tr>
+            <td><strong>জ্যামিতিক সমাণুতা</strong></td>
+            <td>আছে (Cis ও Trans দুটি সমাণু)</td>
+            <td>নেই (মাত্র ১টি গঠন সম্ভব)</td>
+          </tr>
+        </tbody>
+      </table>
+    </article>
 
-            let isDragging = false;
-            let lastX = 0, lastY = 0;
-            let lastPinchDist = 0;
+    <p class="footer-note">Eleptron • Interactive 3D Chemistry Learning</p>
+  </main>
 
-            canvas.addEventListener('touchstart', function(e) {
-                if (e.touches.length === 1) {
-                    isDragging = true;
-                    lastX = e.touches[0].clientX;
-                    lastY = e.touches[0].clientY;
-                } else if (e.touches.length === 2) {
-                    isDragging = false;
-                    const dx = e.touches[0].clientX - e.touches[1].clientX;
-                    const dy = e.touches[0].clientY - e.touches[1].clientY;
-                    lastPinchDist = Math.hypot(dx, dy);
-                }
-            }, { passive: false });
+  <script>
+    (function () {
+      const glCanvas = document.getElementById('glCanvas');
+      const labelCanvas = document.getElementById('labelCanvas');
+      const ctx = labelCanvas.getContext('2d');
+      const gl = glCanvas.getContext('webgl', { antialias: true, alpha: true });
 
-            canvas.addEventListener('touchmove', function(e) {
-                e.preventDefault();
-                if (e.touches.length === 1 && isDragging) {
-                    const dx = e.touches[0].clientX - lastX;
-                    const dy = e.touches[0].clientY - lastY;
-                    rotY += dx * 0.012;
-                    rotX += dy * 0.012;
-                    lastX = e.touches[0].clientX;
-                    lastY = e.touches[0].clientY;
-                } else if (e.touches.length === 2) {
-                    const dx = e.touches[0].clientX - e.touches[1].clientX;
-                    const dy = e.touches[0].clientY - e.touches[1].clientY;
-                    const dist = Math.hypot(dx, dy);
-                    if (lastPinchDist > 0) {
-                        zoom *= dist / lastPinchDist;
-                        zoom = Math.max(0.45, Math.min(2.8, zoom));
-                    }
-                    lastPinchDist = dist;
-                }
-            }, { passive: false });
+      const toggleBtn = document.getElementById('toggleBtn');
+      const cageBtn = document.getElementById('cageBtn');
+      const resetBtn = document.getElementById('resetBtn');
 
-            canvas.addEventListener('touchend', function() {
-                isDragging = false;
-                lastPinchDist = 0;
-            });
+      let width = 0;
+      let height = 0;
+      let dpr = Math.min(window.devicePixelRatio || 1, 3);
 
-            canvas.addEventListener('mousedown', function(e) {
-                isDragging = true;
-                lastX = e.clientX;
-                lastY = e.clientY;
-            });
+      // Camera State
+      const defaultState = {
+        rotX: 0.34,
+        rotY: 0.45,
+        zoom: 1.0
+      };
 
-            window.addEventListener('mousemove', function(e) {
-                if (!isDragging) return;
-                const dx = e.clientX - lastX;
-                const dy = e.clientY - lastY;
-                rotY += dx * 0.01;
-                rotX += dy * 0.01;
-                lastX = e.clientX;
-                lastY = e.clientY;
-            });
+      let rotX = defaultState.rotX;
+      let rotY = defaultState.rotY;
+      let zoom = defaultState.zoom;
+      let isPlaying = true;
+      let showCage = true;
+      let time = 0;
 
-            window.addEventListener('mouseup', function() {
-                isDragging = false;
-            });
+      // Touch & Mouse State
+      let isDragging = false;
+      let lastX = 0;
+      let lastY = 0;
+      let initialPinchDist = null;
+      let initialZoom = 1.0;
 
-            canvas.addEventListener('wheel', function(e) {
-                e.preventDefault();
-                zoom *= e.deltaY < 0 ? 1.1 : 0.9;
-                zoom = Math.max(0.45, Math.min(2.8, zoom));
-            }, { passive: false });
+      // --- WebGL Shaders (High-Gloss Metallic + Fresnel Rim Lighting) ---
+      const vsSource = `
+        attribute vec3 aPosition;
+        attribute vec3 aNormal;
+        uniform mat4 uProjection;
+        uniform mat4 uView;
+        uniform mat4 uModel;
+        varying vec3 vNormal;
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 worldPos = uModel * vec4(aPosition, 1.0);
+          vWorldPos = worldPos.xyz;
+          vNormal = mat3(uModel) * aNormal;
+          gl_Position = uProjection * uView * worldPos;
+        }
+      `;
 
-            function project(x, y, z) {
-                const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
-                let x1 = x * cosY - z * sinY;
-                let z1 = z * cosY + x * sinY;
+      const fsSource = `
+        precision highp float;
+        varying vec3 vNormal;
+        varying vec3 vWorldPos;
+        uniform vec3 uColor;
+        uniform vec3 uRimColor;
+        uniform float uShininess;
+        uniform float uSpecularStrength;
+        uniform float uAlpha;
+        uniform vec3 uCameraPos;
 
-                const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
-                let y2 = y * cosX - z1 * sinX;
-                let z2 = z1 * cosX + y * sinX;
+        void main() {
+          vec3 N = normalize(vNormal);
+          vec3 V = normalize(uCameraPos - vWorldPos);
 
-                const fov = 7.5;
-                const factor = (fov / (fov + z2)) * scaleFactor * zoom;
-                return {
-                    sx: width / 2 + x1 * factor,
-                    sy: height / 2 + y2 * factor,
-                    z: z2,
-                    scale: factor
-                };
-            }
+          // Primary Key Light
+          vec3 L1 = normalize(vec3(-0.55, 0.85, 0.9));
+          vec3 H1 = normalize(L1 + V);
+          float diff1 = max(dot(N, L1), 0.0);
+          float spec1 = pow(max(dot(N, H1), 0.0), uShininess) * uSpecularStrength;
 
-            function drawCylinderBond(p1, p2, r1, r2) {
-                const dx = p2.sx - p1.sx;
-                const dy = p2.sy - p1.sy;
-                const len = Math.hypot(dx, dy);
-                if (len < 1) return;
+          // Secondary Fill Light
+          vec3 L2 = normalize(vec3(0.8, -0.5, 0.4));
+          float diff2 = max(dot(N, L2), 0.0) * 0.35;
 
-                const nx = -dy / len;
-                const ny = dx / len;
-                const halfW1 = Math.max(2.5, r1 * 0.24);
-                const halfW2 = Math.max(2.5, r2 * 0.24);
+          // Fresnel Rim Glow
+          float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+          vec3 rim = uRimColor * fresnel * 0.65;
 
-                ctx.save();
-                ctx.beginPath();
-                ctx.moveTo(p1.sx + nx * halfW1, p1.sy + ny * halfW1);
-                ctx.lineTo(p2.sx + nx * halfW2, p2.sy + ny * halfW2);
-                ctx.lineTo(p2.sx - nx * halfW2, p2.sy - ny * halfW2);
-                ctx.lineTo(p1.sx - nx * halfW1, p1.sy - ny * halfW1);
-                ctx.closePath();
+          vec3 ambient = uColor * 0.25;
+          vec3 diffuse = uColor * (diff1 * 0.85 + diff2);
+          vec3 specular = vec3(1.0, 0.99, 0.96) * spec1;
 
-                const grad = ctx.createLinearGradient(
-                    p1.sx + nx * halfW1, p1.sy + ny * halfW1,
-                    p1.sx - nx * halfW1, p1.sy - ny * halfW1
-                );
-                grad.addColorStop(0, '#f8fafc');
-                grad.addColorStop(0.35, '#94a3b8');
-                grad.addColorStop(0.85, '#334155');
-                grad.addColorStop(1, '#1e293b');
+          vec3 finalColor = ambient + diffuse + specular + rim;
+          gl_FragColor = vec4(finalColor, uAlpha);
+        }
+      `;
 
-                ctx.fillStyle = grad;
-                ctx.fill();
-                ctx.restore();
-            }
+      function compileShader(type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        return shader;
+      }
 
-            function drawSphere(sx, sy, r, cLight, cMid, cDark, cRim, symbol, textColor) {
-                if (r <= 1) return;
+      const program = gl.createProgram();
+      gl.attachShader(program, compileShader(gl.VERTEX_SHADER, vsSource));
+      gl.attachShader(program, compileShader(gl.FRAGMENT_SHADER, fsSource));
+      gl.linkProgram(program);
+      gl.useProgram(program);
 
-                ctx.save();
-                ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-                ctx.shadowBlur = r * 0.45;
-                ctx.shadowOffsetX = r * 0.12;
-                ctx.shadowOffsetY = r * 0.18;
+      const loc = {
+        aPosition: gl.getAttribLocation(program, 'aPosition'),
+        aNormal: gl.getAttribLocation(program, 'aNormal'),
+        uProjection: gl.getUniformLocation(program, 'uProjection'),
+        uView: gl.getUniformLocation(program, 'uView'),
+        uModel: gl.getUniformLocation(program, 'uModel'),
+        uColor: gl.getUniformLocation(program, 'uColor'),
+        uRimColor: gl.getUniformLocation(program, 'uRimColor'),
+        uShininess: gl.getUniformLocation(program, 'uShininess'),
+        uSpecularStrength: gl.getUniformLocation(program, 'uSpecularStrength'),
+        uAlpha: gl.getUniformLocation(program, 'uAlpha'),
+        uCameraPos: gl.getUniformLocation(program, 'uCameraPos')
+      };
 
-                const grad = ctx.createRadialGradient(
-                    sx - r * 0.34, sy - r * 0.34, r * 0.05,
-                    sx, sy, r
-                );
-                grad.addColorStop(0, cLight);
-                grad.addColorStop(0.35, cMid);
-                grad.addColorStop(0.82, cDark);
-                grad.addColorStop(1, cRim);
+      function createSphereMesh(latBands, longBands) {
+        const positions = [];
+        const normals = [];
+        const indices = [];
 
-                ctx.beginPath();
-                ctx.arc(sx, sy, r, 0, Math.PI * 2);
-                ctx.fillStyle = grad;
-                ctx.fill();
-                ctx.restore();
+        for (let lat = 0; lat <= latBands; lat++) {
+          const theta = (lat * Math.PI) / latBands;
+          const sinTheta = Math.sin(theta);
+          const cosTheta = Math.cos(theta);
 
-                ctx.save();
-                const specGrad = ctx.createRadialGradient(
-                    sx - r * 0.36, sy - r * 0.36, 0,
-                    sx - r * 0.36, sy - r * 0.36, r * 0.42
-                );
-                specGrad.addColorStop(0, 'rgba(255, 255, 255, 0.75)');
-                specGrad.addColorStop(0.6, 'rgba(255, 255, 255, 0.15)');
-                specGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-                ctx.beginPath();
-                ctx.arc(sx, sy, r, 0, Math.PI * 2);
-                ctx.fillStyle = specGrad;
-                ctx.fill();
-                ctx.restore();
+          for (let lon = 0; lon <= longBands; lon++) {
+            const phi = (lon * 2 * Math.PI) / longBands;
+            const sinPhi = Math.sin(phi);
+            const cosPhi = Math.cos(phi);
 
-                ctx.save();
-                ctx.fillStyle = textColor;
-                ctx.font = 'bold ' + Math.max(11, Math.round(r * 0.78)) + 'px Arial, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                if (textColor === '#ffffff') {
-                    ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
-                    ctx.shadowBlur = 4;
-                }
-                ctx.fillText(symbol, sx, sy + 1);
-                ctx.restore();
-            }
+            const x = cosPhi * sinTheta;
+            const y = cosTheta;
+            const z = sinPhi * sinTheta;
 
-            function render() {
-                ctx.clearRect(0, 0, width, height);
+            normals.push(x, y, z);
+            positions.push(x, y, z);
+          }
+        }
 
-                if (isRotating && !isDragging) {
-                    rotY += 0.011;
-                }
+        for (let lat = 0; lat < latBands; lat++) {
+          for (let lon = 0; lon < longBands; lon++) {
+            const first = lat * (longBands + 1) + lon;
+            const second = first + longBands + 1;
+            indices.push(first, second, first + 1);
+            indices.push(second, second + 1, first + 1);
+          }
+        }
 
-                const projected = atoms.map(function(a, i) {
-                    const p = project(a.x, a.y, a.z);
-                    return {
-                        atom: a,
-                        idx: i,
-                        proj: p,
-                        radius: a.r * p.scale
-                    };
-                });
+        return uploadMesh(positions, normals, indices);
+      }
 
-                // Draw translucent tetrahedral cage behind/around
-                if (showCage) {
-                    const sortedFaces = tetFaces.map(function(f) {
-                        const p0 = projected[f[0]].proj;
-                        const p1 = projected[f[1]].proj;
-                        const p2 = projected[f[2]].proj;
-                        return { p0: p0, p1: p1, p2: p2, z: (p0.z + p1.z + p2.z) / 3 };
-                    }).sort(function(a, b) { return b.z - a.z; });
+      function createCylinderMesh(radialSegments) {
+        const positions = [];
+        const normals = [];
+        const indices = [];
 
-                    sortedFaces.forEach(function(face) {
-                        ctx.save();
-                        ctx.beginPath();
-                        ctx.moveTo(face.p0.sx, face.p0.sy);
-                        ctx.lineTo(face.p1.sx, face.p1.sy);
-                        ctx.lineTo(face.p2.sx, face.p2.sy);
-                        ctx.closePath();
-                        ctx.fillStyle = 'rgba(56, 189, 248, 0.045)';
-                        ctx.fill();
-                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
-                        ctx.lineWidth = 1.2;
-                        ctx.setLineDash([4, 4]);
-                        ctx.stroke();
-                        ctx.restore();
-                    });
-                }
+        for (let yIdx = 0; yIdx <= 1; yIdx++) {
+          const y = yIdx - 0.5;
+          for (let i = 0; i <= radialSegments; i++) {
+            const theta = (i * 2 * Math.PI) / radialSegments;
+            const x = Math.cos(theta);
+            const z = Math.sin(theta);
+            positions.push(x, y, z);
+            normals.push(x, 0, z);
+          }
+        }
 
-                const renderList = [];
+        for (let i = 0; i < radialSegments; i++) {
+          const a = i;
+          const b = i + radialSegments + 1;
+          indices.push(a, b, a + 1);
+          indices.push(b, b + 1, a + 1);
+        }
 
-                projected.forEach(function(p) {
-                    renderList.push({ type: 'atom', z: p.proj.z, data: p });
-                });
+        return uploadMesh(positions, normals, indices);
+      }
 
-                bonds.forEach(function(b) {
-                    const a1 = projected[b[0]];
-                    const a2 = projected[b[1]];
-                    renderList.push({
-                        type: 'bond',
-                        z: (a1.proj.z + a2.proj.z) / 2 + 0.05,
-                        p1: a1.proj,
-                        p2: a2.proj,
-                        r1: a1.radius,
-                        r2: a2.radius
-                    });
-                });
+      function uploadMesh(positions, normals, indices) {
+        const posBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
 
-                renderList.sort(function(a, b) { return b.z - a.z; });
+        const normBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(normals), gl.STATIC_DRAW);
 
-                renderList.forEach(function(item) {
-                    if (item.type === 'bond') {
-                        drawCylinderBond(item.p1, item.p2, item.r1, item.r2);
-                    } else {
-                        const a = item.data.atom;
-                        const p = item.data.proj;
-                        const r = item.data.radius;
-                        drawSphere(p.sx, p.sy, r, a.cLight, a.cMid, a.cDark, a.cRim, a.sym, a.tColor);
-                    }
-                });
+        const idxBuf = gl.createBuffer();
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
 
-                // Draw subtle 109.5 deg angle arc between Cl1 (1) and Cl2 (2) around Zn (0)
-                const pZn = projected[0].proj;
-                const pCl1 = projected[1].proj;
-                const pCl2 = projected[2].proj;
-                const ang1 = Math.atan2(pCl1.sy - pZn.sy, pCl1.sx - pZn.sx);
-                const ang2 = Math.atan2(pCl2.sy - pZn.sy, pCl2.sx - pZn.sx);
-                const arcR = 32 * zoom;
+        return { posBuf, normBuf, idxBuf, count: indices.length };
+      }
 
-                ctx.save();
-                ctx.beginPath();
-                let diff = ang2 - ang1;
-                while (diff > Math.PI) diff -= 2 * Math.PI;
-                while (diff < -Math.PI) diff += 2 * Math.PI;
-                ctx.arc(pZn.sx, pZn.sy, arcR, ang1, ang1 + diff, diff < 0);
-                ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
-                ctx.lineWidth = 2;
-                ctx.stroke();
+      const sphereMesh = createSphereMesh(56, 56);
+      const cylinderMesh = createCylinderMesh(48);
 
-                const midAng = ang1 + diff / 2;
-                const tx = pZn.sx + Math.cos(midAng) * (arcR + 18);
-                const ty = pZn.sy + Math.sin(midAng) * (arcR + 18);
-                ctx.fillStyle = '#fde047';
-                ctx.font = 'bold 11px Arial, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText('109.5°', tx, ty);
-                ctx.restore();
+      // --- 4x4 Matrix Math ---
+      const Mat4 = {
+        identity() {
+          return new Float32Array([
+            1, 0, 0, 0,
+            0, 1, 0, 0,
+            0, 0, 1, 0,
+            0, 0, 0, 1
+          ]);
+        },
+        perspective(fovRad, aspect, near, far) {
+          const f = 1.0 / Math.tan(fovRad / 2);
+          const nf = 1 / (near - far);
+          return new Float32Array([
+            f / aspect, 0, 0, 0,
+            0, f, 0, 0,
+            0, 0, (far + near) * nf, -1,
+            0, 0, 2 * far * near * nf, 0
+          ]);
+        },
+        multiply(a, b) {
+          const out = new Float32Array(16);
+          for (let i = 0; i < 4; i++) {
+            const ai0 = a[i], ai1 = a[i + 4], ai2 = a[i + 8], ai3 = a[i + 12];
+            out[i]      = ai0 * b[0]  + ai1 * b[1]  + ai2 * b[2]  + ai3 * b[3];
+            out[i + 4]  = ai0 * b[4]  + ai1 * b[5]  + ai2 * b[6]  + ai3 * b[7];
+            out[i + 8]  = ai0 * b[8]  + ai1 * b[9]  + ai2 * b[10] + ai3 * b[11];
+            out[i + 12] = ai0 * b[12] + ai1 * b[13] + ai2 * b[14] + ai3 * b[15];
+          }
+          return out;
+        },
+        translate(m, v) {
+          const out = new Float32Array(m);
+          out[12] = m[0] * v[0] + m[4] * v[1] + m[8] * v[2] + m[12];
+          out[13] = m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13];
+          out[14] = m[2] * v[0] + m[6] * v[1] + m[10] * v[2] + m[14];
+          out[15] = m[3] * v[0] + m[7] * v[1] + m[11] * v[2] + m[15];
+          return out;
+        },
+        scale(m, v) {
+          const out = new Float32Array(m);
+          out[0] *= v[0]; out[1] *= v[0]; out[2] *= v[0]; out[3] *= v[0];
+          out[4] *= v[1]; out[5] *= v[1]; out[6] *= v[1]; out[7] *= v[1];
+          out[8] *= v[2]; out[9] *= v[2]; out[10] *= v[2]; out[11] *= v[2];
+          return out;
+        },
+        rotateX(m, rad) {
+          const s = Math.sin(rad), c = Math.cos(rad);
+          const rot = new Float32Array([
+            1, 0, 0, 0,
+            0, c, s, 0,
+            0, -s, c, 0,
+            0, 0, 0, 1
+          ]);
+          return Mat4.multiply(m, rot);
+        },
+        rotateY(m, rad) {
+          const s = Math.sin(rad), c = Math.cos(rad);
+          const rot = new Float32Array([
+            c, 0, -s, 0,
+            0, 1, 0, 0,
+            s, 0, c, 0,
+            0, 0, 0, 1
+          ]);
+          return Mat4.multiply(m, rot);
+        },
+        fromRotationTranslationScale(quat, v, s) {
+          const x = quat[0], y = quat[1], z = quat[2], w = quat[3];
+          const x2 = x + x, y2 = y + y, z2 = z + z;
+          const xx = x * x2, xy = x * y2, xz = x * z2;
+          const yy = y * y2, yz = y * z2, zz = z * z2;
+          const wx = w * x2, wy = w * y2, wz = w * z2;
 
-                requestAnimationFrame(render);
-            }
+          return new Float32Array([
+            (1 - (yy + zz)) * s[0], (xy + wz) * s[0], (xz - wy) * s[0], 0,
+            (xy - wz) * s[1], (1 - (xx + zz)) * s[1], (yz + wx) * s[1], 0,
+            (xz + wy) * s[2], (yz - wx) * s[2], (1 - (xx + yy)) * s[2], 0,
+            v[0], v[1], v[2], 1
+          ]);
+        }
+      };
 
-            render();
-        })();
-    </script>
+      function quatFromUnitVectors(from, to) {
+        let r = from[0] * to[0] + from[1] * to[1] + from[2] * to[2] + 1;
+        let x, y, z, w;
+        if (r < 0.000001) {
+          r = 0;
+          if (Math.abs(from[0]) > Math.abs(from[2])) {
+            x = -from[1]; y = from[0]; z = 0; w = r;
+          } else {
+            x = 0; y = -from[2]; z = from[1]; w = r;
+          }
+        } else {
+          x = from[1] * to[2] - from[2] * to[1];
+          y = from[2] * to[0] - from[0] * to[2];
+          z = from[0] * to[1] - from[1] * to[0];
+          w = r;
+        }
+        const len = Math.hypot(x, y, z, w);
+        return [x / len, y / len, z / len, w / len];
+      }
+
+      // --- Exact Tetrahedral Geometry (109.47° angles) ---
+      const s = 1.38; // Tetrahedral scale factor
+      // Four vertices of a regular tetrahedron centered at origin:
+      // v1: (1, 1, 1), v2: (-1, 1, -1), v3: (-1, -1, 1), v4: (1, -1, -1)
+      const pCl1 = [ s,  s,  s];
+      const pCl2 = [-s,  s, -s];
+      const pN1  = [-s * 0.94, -s * 0.94,  s * 0.94];
+      const pN2  = [ s * 0.94, -s * 0.94, -s * 0.94];
+
+      // Helper to generate 3 pyramidal Hydrogens around N along bond axis
+      function generateNH3Hydrogens(nPos) {
+        const len = Math.hypot(nPos[0], nPos[1], nPos[2]);
+        const axis = [nPos[0] / len, nPos[1] / len, nPos[2] / len];
+        const up = Math.abs(axis[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+        // Orthogonal basis u, v perpendicular to axis
+        const ux = up[1] * axis[2] - up[2] * axis[1];
+        const uy = up[2] * axis[0] - up[0] * axis[2];
+        const uz = up[0] * axis[1] - up[1] * axis[0];
+        const uLen = Math.hypot(ux, uy, uz);
+        const u = [ux / uLen, uy / uLen, uz / uLen];
+        const v = [
+          axis[1] * u[2] - axis[2] * u[1],
+          axis[2] * u[0] - axis[0] * u[2],
+          axis[0] * u[1] - axis[1] * u[0]
+        ];
+
+        const bondLen = 0.95;
+        const coneCos = Math.cos((70.5 * Math.PI) / 180); // ~109.5° from Zn-N
+        const coneSin = Math.sin((70.5 * Math.PI) / 180);
+
+        return [0, 1, 2].map(k => {
+          const phi = (k * 2 * Math.PI) / 3 + 0.4;
+          const dir = [
+            axis[0] * coneCos + (u[0] * Math.cos(phi) + v[0] * Math.sin(phi)) * coneSin,
+            axis[1] * coneCos + (u[1] * Math.cos(phi) + v[1] * Math.sin(phi)) * coneSin,
+            axis[2] * coneCos + (u[2] * Math.cos(phi) + v[2] * Math.sin(phi)) * coneSin
+          ];
+          return [
+            nPos[0] + dir[0] * bondLen,
+            nPos[1] + dir[1] * bondLen,
+            nPos[2] + dir[2] * bondLen
+          ];
+        });
+      }
+
+      const hGroup1 = generateNH3Hydrogens(pN1);
+      const hGroup2 = generateNH3Hydrogens(pN2);
+
+      const atoms = [
+        // 0: Central Zinc (Zn) - Glossy Royal Purple
+        { pos: [0, 0, 0], radius: 0.60, color: [0.58, 0.22, 0.92], rim: [0.85, 0.55, 1.0], shininess: 140, spec: 1.35, label: 'Zn' },
+
+        // 1, 2: Two Chlorine atoms - Glossy Emerald Green
+        { pos: pCl1, radius: 0.48, color: [0.14, 0.82, 0.42], rim: [0.45, 1.0, 0.72], shininess: 110, spec: 1.15, label: 'Cl' },
+        { pos: pCl2, radius: 0.48, color: [0.14, 0.82, 0.42], rim: [0.45, 1.0, 0.72], shininess: 110, spec: 1.15, label: 'Cl' },
+
+        // 3, 4: Two Nitrogen atoms - Deep Sapphire Blue
+        { pos: pN1, radius: 0.41, color: [0.18, 0.50, 0.98], rim: [0.45, 0.82, 1.0], shininess: 110, spec: 1.15, label: 'N' },
+        { pos: pN2, radius: 0.41, color: [0.18, 0.50, 0.98], rim: [0.45, 0.82, 1.0], shininess: 110, spec: 1.15, label: 'N' },
+
+        // 5, 6, 7: Hydrogens on N1
+        { pos: hGroup1[0], radius: 0.22, color: [0.94, 0.96, 1.0], rim: [0.56, 0.85, 1.0], shininess: 90, spec: 1.0, label: 'H' },
+        { pos: hGroup1[1], radius: 0.22, color: [0.94, 0.96, 1.0], rim: [0.56, 0.85, 1.0], shininess: 90, spec: 1.0, label: 'H' },
+        { pos: hGroup1[2], radius: 0.22, color: [0.94, 0.96, 1.0], rim: [0.56, 0.85, 1.0], shininess: 90, spec: 1.0, label: 'H' },
+
+        // 8, 9, 10: Hydrogens on N2
+        { pos: hGroup2[0], radius: 0.22, color: [0.94, 0.96, 1.0], rim: [0.56, 0.85, 1.0], shininess: 90, spec: 1.0, label: 'H' },
+        { pos: hGroup2[1], radius: 0.22, color: [0.94, 0.96, 1.0], rim: [0.56, 0.85, 1.0], shininess: 90, spec: 1.0, label: 'H' },
+        { pos: hGroup2[2], radius: 0.22, color: [0.94, 0.96, 1.0], rim: [0.56, 0.85, 1.0], shininess: 90, spec: 1.0, label: 'H' }
+      ];
+
+      const bonds = [
+        { a: 0, b: 1, radius: 0.115, color: [0.64, 0.74, 0.84] },
+        { a: 0, b: 2, radius: 0.115, color: [0.64, 0.74, 0.84] },
+        { a: 0, b: 3, radius: 0.105, color: [0.64, 0.74, 0.84] },
+        { a: 0, b: 4, radius: 0.105, color: [0.64, 0.74, 0.84] },
+        { a: 3, b: 5, radius: 0.068, color: [0.78, 0.84, 0.92] },
+        { a: 3, b: 6, radius: 0.068, color: [0.78, 0.84, 0.92] },
+        { a: 3, b: 7, radius: 0.068, color: [0.78, 0.84, 0.92] },
+        { a: 4, b: 8, radius: 0.068, color: [0.78, 0.84, 0.92] },
+        { a: 4, b: 9, radius: 0.068, color: [0.78, 0.84, 0.92] },
+        { a: 4, b: 10, radius: 0.068, color: [0.78, 0.84, 0.92] }
+      ];
+
+      // Ambient floating particles
+      const particles = Array.from({ length: 34 }, (_, i) => {
+        const angle = (i / 34) * Math.PI * 2;
+        const dist = 3.3 + (i % 5) * 0.55;
+        return {
+          pos: [Math.cos(angle) * dist, ((i % 7) - 3) * 0.65, Math.sin(angle) * dist],
+          radius: 0.024 + (i % 3) * 0.01,
+          speed: 0.4 + (i % 4) * 0.15
+        };
+      });
+
+      function resize() {
+        const rect = glCanvas.parentElement.getBoundingClientRect();
+        width = rect.width;
+        height = rect.height;
+        dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+        glCanvas.width = width * dpr;
+        glCanvas.height = height * dpr;
+        gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+
+        labelCanvas.width = width * dpr;
+        labelCanvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+
+      function bindMesh(mesh) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, mesh.posBuf);
+        gl.enableVertexAttribArray(loc.aPosition);
+        gl.vertexAttribPointer(loc.aPosition, 3, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, mesh.normBuf);
+        gl.enableVertexAttribArray(loc.aNormal);
+        gl.vertexAttribPointer(loc.aNormal, 3, gl.FLOAT, false, 0, 0);
+
+        gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.idxBuf);
+      }
+
+      function project3DToScreen(pos, mvpMatrix) {
+        const x = pos[0], y = pos[1], z = pos[2];
+        const cx = mvpMatrix[0] * x + mvpMatrix[4] * y + mvpMatrix[8] * z + mvpMatrix[12];
+        const cy = mvpMatrix[1] * x + mvpMatrix[5] * y + mvpMatrix[9] * z + mvpMatrix[13];
+        const cz = mvpMatrix[2] * x + mvpMatrix[6] * y + mvpMatrix[10] * z + mvpMatrix[14];
+        const cw = mvpMatrix[3] * x + mvpMatrix[7] * y + mvpMatrix[11] * z + mvpMatrix[15];
+
+        if (cw <= 0.01) return null;
+        const ndcX = cx / cw;
+        const ndcY = cy / cw;
+
+        return {
+          x: (ndcX * 0.5 + 0.5) * width,
+          y: (-ndcY * 0.5 + 0.5) * height,
+          z: cz / cw,
+          w: cw
+        };
+      }
+
+      function render() {
+        time += 0.016;
+        if (isPlaying && !isDragging) {
+          rotY += 0.008;
+        }
+
+        gl.enable(gl.DEPTH_TEST);
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+        const aspect = width / height;
+        const camDist = 8.5 / zoom;
+        const proj = Mat4.perspective((42 * Math.PI) / 180, aspect, 0.1, 100.0);
+
+        let view = Mat4.identity();
+        view = Mat4.translate(view, [0, 0, -camDist]);
+        view = Mat4.rotateX(view, rotX);
+        view = Mat4.rotateY(view, rotY);
+
+        gl.uniformMatrix4fv(loc.uProjection, false, proj);
+        gl.uniformMatrix4fv(loc.uView, false, view);
+        gl.uniform3f(loc.uCameraPos, 0, 0, camDist);
+
+        // 1. Draw Smooth 3D Cylindrical Bonds
+        bindMesh(cylinderMesh);
+        bonds.forEach(bond => {
+          const pA = atoms[bond.a].pos;
+          const pB = atoms[bond.b].pos;
+          const dx = pB[0] - pA[0];
+          const dy = pB[1] - pA[1];
+          const dz = pB[2] - pA[2];
+          const len = Math.hypot(dx, dy, dz);
+
+          const mid = [(pA[0] + pB[0]) * 0.5, (pA[1] + pB[1]) * 0.5, (pA[2] + pB[2]) * 0.5];
+          const dir = [dx / len, dy / len, dz / len];
+          const quat = quatFromUnitVectors([0, 1, 0], dir);
+          const model = Mat4.fromRotationTranslationScale(quat, mid, [bond.radius, len, bond.radius]);
+
+          gl.uniformMatrix4fv(loc.uModel, false, model);
+          gl.uniform3fv(loc.uColor, bond.color);
+          gl.uniform3f(loc.uRimColor, 0.72, 0.48, 1.0);
+          gl.uniform1f(loc.uShininess, 95.0);
+          gl.uniform1f(loc.uSpecularStrength, 0.9);
+          gl.uniform1f(loc.uAlpha, 1.0);
+
+          gl.drawElements(gl.TRIANGLES, cylinderMesh.count, gl.UNSIGNED_SHORT, 0);
+        });
+
+        // 2. Draw High-Poly Glossy Atoms
+        bindMesh(sphereMesh);
+        atoms.forEach(atom => {
+          let model = Mat4.identity();
+          model = Mat4.translate(model, atom.pos);
+          model = Mat4.scale(model, [atom.radius, atom.radius, atom.radius]);
+
+          gl.uniformMatrix4fv(loc.uModel, false, model);
+          gl.uniform3fv(loc.uColor, atom.color);
+          gl.uniform3fv(loc.uRimColor, atom.rim);
+          gl.uniform1f(loc.uShininess, atom.shininess);
+          gl.uniform1f(loc.uSpecularStrength, atom.spec);
+          gl.uniform1f(loc.uAlpha, 1.0);
+
+          gl.drawElements(gl.TRIANGLES, sphereMesh.count, gl.UNSIGNED_SHORT, 0);
+        });
+
+        // 3. Draw Floating Particles
+        particles.forEach((p, idx) => {
+          const floatY = p.pos[1] + Math.sin(time * p.speed + idx) * 0.18;
+          let model = Mat4.identity();
+          model = Mat4.translate(model, [p.pos[0], floatY, p.pos[2]]);
+          model = Mat4.scale(model, [p.radius, p.radius, p.radius]);
+
+          gl.uniformMatrix4fv(loc.uModel, false, model);
+          gl.uniform3f(loc.uColor, 0.68, 0.45, 1.0);
+          gl.uniform3f(loc.uRimColor, 0.88, 0.72, 1.0);
+          gl.uniform1f(loc.uShininess, 40.0);
+          gl.uniform1f(loc.uSpecularStrength, 1.0);
+          gl.uniform1f(loc.uAlpha, 0.42);
+
+          gl.drawElements(gl.TRIANGLES, sphereMesh.count, gl.UNSIGNED_SHORT, 0);
+        });
+
+        // 4. Crisp Vector 2D Overlay (Tetrahedral Cage + 109.5° Angle + Sharp Atom Labels)
+        ctx.clearRect(0, 0, width, height);
+        const vp = Mat4.multiply(proj, view);
+
+        const projectedAtoms = atoms.map(atom => ({
+          atom,
+          screen: project3DToScreen(atom.pos, vp)
+        }));
+
+        // Draw Tetrahedral Cage Edges connecting the 4 ligands (indices 1, 2, 3, 4)
+        if (showCage) {
+          const edges = [
+            [1, 2], [1, 3], [1, 4],
+            [2, 3], [2, 4], [3, 4]
+          ];
+          ctx.save();
+          ctx.setLineDash([5, 5]);
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.38)';
+          ctx.lineWidth = 1.5;
+
+          edges.forEach(([i, j]) => {
+            const a = projectedAtoms[i].screen;
+            const b = projectedAtoms[j].screen;
+            if (!a || !b) return;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          });
+          ctx.restore();
+
+          // Draw 109.5° Bond Angle Indicator between Cl1 (1) - Zn (0) - Cl2 (2)
+          const sZn = projectedAtoms[0].screen;
+          const sC1 = projectedAtoms[1].screen;
+          const sC2 = projectedAtoms[2].screen;
+          if (sZn && sC1 && sC2) {
+            const ang1 = Math.atan2(sC1.y - sZn.y, sC1.x - sZn.x);
+            const ang2 = Math.atan2(sC2.y - sZn.y, sC2.x - sZn.x);
+            const arcR = Math.max(24, Math.min(55, (0.95 * height * 0.5) / sZn.w));
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(sZn.x, sZn.y, arcR, ang1, ang2, false);
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+
+            const midAngle = (ang1 + ang2) * 0.5;
+            const labelX = sZn.x + Math.cos(midAngle) * (arcR + 18);
+            const labelY = sZn.y + Math.sin(midAngle) * (arcR + 14);
+            ctx.font = '700 12px system-ui, sans-serif';
+            ctx.fillStyle = '#fbbf24';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('109.5°', labelX, labelY);
+            ctx.restore();
+          }
+        }
+
+        // Draw Razor-Sharp Vector Atom Labels sorted back-to-front
+        const sortedLabels = [...projectedAtoms].sort((a, b) => (b.screen?.w || 0) - (a.screen?.w || 0));
+        sortedLabels.forEach(({ atom, screen }) => {
+          if (!screen) return;
+          const apparentPx = (atom.radius * height * 0.55) / screen.w;
+          if (apparentPx < 9) return;
+
+          const fontSize = Math.max(10, Math.min(28, Math.round(apparentPx * 0.65)));
+          ctx.font = `700 ${fontSize}px system-ui, -apple-system, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          if (atom.label === 'H') {
+            ctx.fillStyle = '#0f172a';
+          } else {
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+            ctx.shadowBlur = 4;
+            ctx.fillStyle = '#ffffff';
+          }
+
+          ctx.fillText(atom.label, screen.x, screen.y + 0.5);
+          ctx.shadowBlur = 0;
+        });
+
+        requestAnimationFrame(render);
+      }
+
+      // --- Mouse & Touch Controls (8x Razor-Sharp Zoom) ---
+      glCanvas.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        rotY += (e.clientX - lastX) * 0.01;
+        rotX += (e.clientY - lastY) * 0.01;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+      });
+
+      glCanvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        zoom *= e.deltaY < 0 ? 1.1 : 0.9;
+        zoom = Math.max(0.45, Math.min(8.0, zoom));
+      }, { passive: false });
+
+      glCanvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1) {
+          isDragging = true;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          isDragging = false;
+          initialPinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          initialZoom = zoom;
+        }
+      }, { passive: false });
+
+      glCanvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1 && isDragging) {
+          rotY += (e.touches[0].clientX - lastX) * 0.011;
+          rotX += (e.touches[0].clientY - lastY) * 0.011;
+          lastX = e.touches[0].clientX;
+          lastY = e.touches[0].clientY;
+        } else if (e.touches.length === 2 && initialPinchDist) {
+          const currentDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          zoom = initialZoom * (currentDist / initialPinchDist);
+          zoom = Math.max(0.45, Math.min(8.0, zoom));
+        }
+      }, { passive: false });
+
+      glCanvas.addEventListener('touchend', () => {
+        isDragging = false;
+        initialPinchDist = null;
+      });
+
+      // Buttons
+      toggleBtn.addEventListener('click', () => {
+        isPlaying = !isPlaying;
+        toggleBtn.textContent = isPlaying ? '⏸ Pause' : '▶ Play';
+      });
+
+      cageBtn.addEventListener('click', () => {
+        showCage = !showCage;
+        cageBtn.textContent = showCage ? 'খাঁচা: ON' : 'খাঁচা: OFF';
+        cageBtn.classList.toggle('cage-active', showCage);
+      });
+
+      resetBtn.addEventListener('click', () => {
+        rotX = defaultState.rotX;
+        rotY = defaultState.rotY;
+        zoom = defaultState.zoom;
+        isPlaying = true;
+        showCage = true;
+        toggleBtn.textContent = '⏸ Pause';
+        cageBtn.textContent = 'খাঁচা: ON';
+        cageBtn.classList.add('cage-active');
+      });
+
+      requestAnimationFrame(render);
+    })();
+  </script>
 </body>
 </html>
