@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Daniell Cell (গ্যালভানিক কোষ) — Ultra-Sharp Retina</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background: #020617;
+    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  header {
+    padding: 12px 18px;
+    background: #0f172a;
+    border-bottom: 1px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    z-index: 20;
+  }
+  .title-group h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #38bdf8;
+  }
+  .title-group p {
+    font-size: 0.82rem;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+  .controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  button {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  button:hover {
+    background: #334155;
+    border-color: #38bdf8;
+  }
+  button.active {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #38bdf8;
+  }
+  button.salt-on {
+    background: #15803d;
+    border-color: #4ade80;
+    color: #ffffff;
+  }
+  button.salt-off {
+    background: #b91c1c;
+    border-color: #f87171;
+    color: #ffffff;
+  }
+  .control-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    font-size: 0.8rem;
+    color: #cbd5e1;
+  }
+  input[type="range"] {
+    width: 80px;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+
+  #canvas-container {
+    width: 100%;
+    height: 510px;
+    min-height: 460px;
+    background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+    position: relative;
+    cursor: grab;
+    border-bottom: 2px solid #1e293b;
+    overflow: hidden;
+    touch-action: none;
+  }
+  #canvas-container:active {
+    cursor: grabbing;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Information Section Below Canvas */
+  .info-section {
+    max-width: 1150px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 22px 16px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .section-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-bottom: 12px;
+    padding-left: 10px;
+    border-left: 4px solid #38bdf8;
+  }
+  .legend-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .legend-card {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+  .legend-card h4 {
+    font-size: 0.9rem;
+    color: #f1f5f9;
+    margin-bottom: 3px;
+  }
+  .legend-card p {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    line-height: 1.4;
+  }
+  .reactions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 14px;
+  }
+  .rx-card {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 15px 16px;
+  }
+  .rx-card.anode { border-top: 3px solid #94a3b8; }
+  .rx-card.cathode { border-top: 3px solid #f97316; }
+  .rx-card.overall { border-top: 3px solid #4ade80; }
+  .rx-card h4 {
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .rx-card.anode h4 { color: #cbd5e1; }
+  .rx-card.cathode h4 { color: #fb923c; }
+  .rx-card.overall h4 { color: #4ade80; }
+  .rx-eq {
+    background: #020617;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 8px;
+    border: 1px solid #1e293b;
+  }
+  .rx-desc {
+    font-size: 0.83rem;
+    color: #cbd5e1;
+    line-height: 1.45;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-group">
+    <h1>ড্যানিয়েল কোষ (Daniell Cell) — Ultra-Sharp 3D সিমুলেশন</h1>
+    <p>✨ LOAN ট্রিক (Left-Oxidation-Anode-Negative) ও লবণ সেতুর (Salt Bridge) ভূমিকা জুম করে দেখো</p>
+  </div>
+  <div class="controls">
+    <button id="btn-salt" class="salt-on">🌉 লবণ সেতু (Salt Bridge): যুক্ত</button>
+    <button id="btn-play" class="active">⏸ বিরতি</button>
+    <button id="btn-rotate" class="active">🔄 অটো-রোটেট</button>
+    <div class="control-box">
+      <button id="btn-zoom-out" style="padding:2px 8px;">−</button>
+      <label for="zoom-slider">জুম:</label>
+      <input type="range" id="zoom-slider" min="0.5" max="3.5" step="0.05" value="1">
+      <button id="btn-zoom-in" style="padding:2px 8px;">+</button>
+    </div>
+    <div class="control-box">
+      <label for="speed-slider">গতি:</label>
+      <input type="range" id="speed-slider" min="0.3" max="2.5" step="0.1" value="1">
+    </div>
+    <button id="btn-reset">🎯 রিসেট</button>
+  </div>
+</header>
+
+<div id="canvas-container">
+  <canvas id="scene"></canvas>
+</div>
+
+<div class="info-section">
+  <div>
+    <h2 class="section-title">ড্যানিয়েল কোষের অংশ ও আয়নসমূহ (Components & Ions)</h2>
+    <div class="legend-grid">
+      <div class="legend-card">
+        <span class="dot" style="background:#94a3b8; box-shadow:0 0 8px #94a3b8;"></span>
+        <div>
+          <h4>অ্যানোড (-): জিংক দণ্ড (Zn Rod)</h4>
+          <p>বাম দিকের পাত্রে ZnSO₄ দ্রবণে ডোবানো থাকে। এখানে জারণ ঘটে এবং দণ্ডটি ধীরে ধীরে ক্ষয় হয়।</p>
+        </div>
+      </div>
+      <div class="legend-card">
+        <span class="dot" style="background:#ea580c; box-shadow:0 0 8px #f97316;"></span>
+        <div>
+          <h4>ক্যাথোড (+): কপার দণ্ড (Cu Rod)</h4>
+          <p>ডান দিকের পাত্রে নীল CuSO₄ দ্রবণে ডোবানো থাকে। এখানে বিজারণ ঘটে এবং তামা জমা হয়ে দণ্ডটি মোটা হয়।</p>
+        </div>
+      </div>
+      <div class="legend-card">
+        <span class="dot" style="background:#facc15; box-shadow:0 0 8px #facc15;"></span>
+        <div>
+          <h4>ইলেকট্রন (e⁻ প্রবাহ)</h4>
+          <p>ওপরের তার দিয়ে অ্যানোড (Zn) থেকে ক্যাথোড (Cu)-এ যায় (তড়িৎ প্রবাহ ঠিক উল্টো দিকে হয়)।</p>
+        </div>
+      </div>
+      <div class="legend-card">
+        <span class="dot" style="background:#38bdf8; box-shadow:0 0 8px #38bdf8;"></span>
+        <div>
+          <h4>Zn²⁺ ও Cu²⁺ ক্যাটায়ন</h4>
+          <p>Zn দণ্ড ভেঙে Zn²⁺ দ্রবণে আসে; আর দ্রবণের নীল Cu²⁺ আয়ন ইলেকট্রন নিয়ে Cu হিসেবে জমা হয়।</p>
+        </div>
+      </div>
+      <div class="legend-card">
+        <span class="dot" style="background:#c084fc; box-shadow:0 0 8px #c084fc;"></span>
+        <div>
+          <h4>লবণ সেতু (KCl / KNO₃ Salt Bridge)</h4>
+          <p>Cl⁻ বাম পাত্রে এবং K⁺ ডান পাত্রে গিয়ে দুই দ্রবণের তড়িৎ-নিরপেক্ষতা বজায় রাখে ও বর্তনী পূর্ণ করে।</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h2 class="section-title">কোষের রাসায়নিক বিক্রিয়া ও সংকেত (Cell Reactions & Notation)</h2>
+    <div class="reactions-grid">
+      <div class="rx-card anode">
+        <h4>১. অ্যানোড বিক্রিয়া (Left — জারণ / Oxidation)</h4>
+        <div class="rx-eq">Zn(s) → Zn²⁺(aq) + 2e⁻</div>
+        <p class="rx-desc">জিংক পরমাণু ২টি ইলেকট্রন ত্যাগ করে Zn²⁺ আয়ন হিসেবে বাম পাত্রের দ্রবণে চলে আসে।</p>
+      </div>
+      <div class="rx-card cathode">
+        <h4>২. ক্যাথোড বিক্রিয়া (Right — বিজারণ / Reduction)</h4>
+        <div class="rx-eq">Cu²⁺(aq) + 2e⁻ → Cu(s)</div>
+        <p class="rx-desc">তার ঘুরে আসা ২টি ইলেকট্রন গ্রহণ করে Cu²⁺ আয়ন ধাতব কপার হিসেবে ডান পাত্রের দণ্ডে জমা হয়।</p>
+      </div>
+      <div class="rx-card overall">
+        <h4>৩. সামগ্রিক বিক্রিয়া ও কোষ সংকেত (E°cell = 1.10 V)</h4>
+        <div class="rx-eq">Zn(s) | Zn²⁺(aq) || Cu²⁺(aq) | Cu(s)</div>
+        <p class="rx-desc">সামগ্রিক বিক্রিয়া: Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s)। লবণ সেতু খুলে নিলে বিদ্যুৎ প্রবাহ বন্ধ হয়ে যায়!</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const container = document.getElementById('canvas-container');
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+
+  let width = 800;
+  let height = 510;
+  let dpr = Math.max(window.devicePixelRatio || 1, 2);
+
+  function ensureSize() {
+    dpr = Math.max(window.devicePixelRatio || 1, 2);
+    const rect = container.getBoundingClientRect();
+    const cssW = Math.max(Math.floor(rect.width), window.innerWidth || 360, 320);
+    const cssH = Math.max(Math.floor(rect.height), 480);
+    const bufW = Math.floor(cssW * dpr);
+    const bufH = Math.floor(cssH * dpr);
+
+    if (canvas.width !== bufW || canvas.height !== bufH) {
+      width = cssW;
+      height = cssH;
+      canvas.width = bufW;
+      canvas.height = bufH;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+  }
+
+  window.addEventListener('resize', ensureSize);
+  window.addEventListener('load', ensureSize);
+  ensureSize();
+
+  // Camera & State
+  let rotX = 0.24;
+  let rotY = -0.32;
+  let rotDir = 1;
+  let zoom = 1.0;
+  let panX = 0;
+  let panY = 0;
+
+  let isDragging = false;
+  let isPanning = false;
+  let lastMouseX = 0;
+  let lastMouseY = 0;
+  let initialPinchDist = 0;
+  let initialZoom = 1.0;
+
+  let isPlaying = true;
+  let autoRotate = true;
+  let saltBridgeConnected = true;
+  let simSpeed = 1.0;
+  let rodMassProgress = 0.25; // Shows Zn rod thinning & Cu rod thickening slightly over time
+
+  // Controls
+  const btnSalt = document.getElementById('btn-salt');
+  btnSalt.addEventListener('click', () => {
+    saltBridgeConnected = !saltBridgeConnected;
+    if (saltBridgeConnected) {
+      btnSalt.textContent = "🌉 লবণ সেতু (Salt Bridge): যুক্ত";
+      btnSalt.className = "salt-on";
+    } else {
+      btnSalt.textContent = "⚠️ লবণ সেতু: খোলা (বর্তনী বিচ্ছিন্ন)";
+      btnSalt.className = "salt-off";
+    }
+  });
+
+  const btnPlay = document.getElementById('btn-play');
+  btnPlay.addEventListener('click', () => {
+    isPlaying = !isPlaying;
+    btnPlay.textContent = isPlaying ? '⏸ বিরতি' : '▶ চালু';
+    btnPlay.classList.toggle('active', isPlaying);
+  });
+
+  const btnRotate = document.getElementById('btn-rotate');
+  btnRotate.addEventListener('click', () => {
+    autoRotate = !autoRotate;
+    btnRotate.textContent = autoRotate ? '🔄 অটো-রোটেট' : '🔄 রোটেট: বন্ধ';
+    btnRotate.classList.toggle('active', autoRotate);
+  });
+
+  const zoomSlider = document.getElementById('zoom-slider');
+  function setZoom(val) {
+    zoom = Math.max(0.5, Math.min(3.5, val));
+    zoomSlider.value = zoom.toFixed(2);
+  }
+
+  zoomSlider.addEventListener('input', (e) => setZoom(parseFloat(e.target.value)));
+  document.getElementById('btn-zoom-in').addEventListener('click', () => setZoom(zoom + 0.25));
+  document.getElementById('btn-zoom-out').addEventListener('click', () => setZoom(zoom - 0.25));
+
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    rotX = 0.24;
+    rotY = -0.32;
+    panX = 0;
+    panY = 0;
+    rodMassProgress = 0.25;
+    setZoom(1.0);
+  });
+
+  document.getElementById('speed-slider').addEventListener('input', (e) => {
+    simSpeed = parseFloat(e.target.value);
+  });
+
+  // Mouse & Touch Orbit + Pinch Zoom
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('mousedown', (e) => {
+    if (e.button === 2 || e.shiftKey) {
+      isPanning = true;
+    } else {
+      isDragging = true;
+      autoRotate = false;
+      btnRotate.textContent = '🔄 রোটেট: বন্ধ';
+      btnRotate.classList.remove('active');
+    }
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+  });
+
+  window.addEventListener('mouseup', () => {
+    isDragging = false;
+    isPanning = false;
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isDragging && !isPanning) return;
+    const dx = e.clientX - lastMouseX;
+    const dy = e.clientY - lastMouseY;
+    if (isPanning) {
+      panX += dx;
+      panY += dy;
+    } else {
+      rotY += dx * 0.008;
+      rotX += dy * 0.008;
+      rotX = Math.max(-1.1, Math.min(1.1, rotX));
+    }
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+  });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.1 : 0.9;
+    setZoom(zoom * factor);
+  }, { passive: false });
+
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) {
+      isDragging = true;
+      autoRotate = false;
+      btnRotate.textContent = '🔄 রোটেট: বন্ধ';
+      btnRotate.classList.remove('active');
+      lastMouseX = e.touches[0].clientX;
+      lastMouseY = e.touches[0].clientY;
+    } else if (e.touches.length === 2) {
+      isDragging = false;
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      initialPinchDist = Math.hypot(dx, dy);
+      initialZoom = zoom;
+      lastMouseX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      lastMouseY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    }
+  }, { passive: false });
+
+  window.addEventListener('touchend', () => { isDragging = false; });
+
+  canvas.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    if (e.touches.length === 1 && isDragging) {
+      const dx = e.touches[0].clientX - lastMouseX;
+      const dy = e.touches[0].clientY - lastMouseY;
+      rotY += dx * 0.008;
+      rotX += dy * 0.008;
+      rotX = Math.max(-1.1, Math.min(1.1, rotX));
+      lastMouseX = e.touches[0].clientX;
+      lastMouseY = e.touches[0].clientY;
+    } else if (e.touches.length === 2 && initialPinchDist > 0) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.hypot(dx, dy);
+      setZoom(initialZoom * (dist / initialPinchDist));
+
+      const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      panX += midX - lastMouseX;
+      panY += midY - lastMouseY;
+      lastMouseX = midX;
+      lastMouseY = midY;
+    }
+  }, { passive: false });
+
+  // Ultra-Sharp Vector 3D Projection
+  function project(x, y, z) {
+    const responsiveScale = Math.min(width / 660, height / 460, 1.25);
+    const effectiveZoom = zoom * responsiveScale;
+
+    let cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    let x1 = x * cosY - z * sinY;
+    let z1 = z * cosY + x * sinY;
+
+    let cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+    let y2 = y * cosX - z1 * sinX;
+    let z2 = z1 * cosX + y * sinX;
+
+    const fov = 820;
+    const scale = (fov / (fov + z2)) * effectiveZoom;
+    return {
+      x: width / 2 + panX + x1 * scale,
+      y: height / 2 + 22 + panY + y2 * scale,
+      scale: scale,
+      z: z2
+    };
+  }
+
+  function drawLine3D(p1, p2, color, lineWidth = 2) {
+    const a = project(p1.x, p1.y, p1.z);
+    const b = project(p2.x, p2.y, p2.z);
+    ctx.save();
+    ctx.beginPath();
+    ctx.lineCap = "round";
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.2, lineWidth * ((a.scale + b.scale) / 2));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBox3D(cx, cy, cz, w, h, d, fillColor, strokeColor) {
+    const hw = w / 2, hh = h / 2, hd = d / 2;
+    const vertices = [
+      { x: cx - hw, y: cy - hh, z: cz - hd },
+      { x: cx + hw, y: cy - hh, z: cz - hd },
+      { x: cx + hw, y: cy + hh, z: cz - hd },
+      { x: cx - hw, y: cy + hh, z: cz - hd },
+      { x: cx - hw, y: cy - hh, z: cz + hd },
+      { x: cx + hw, y: cy - hh, z: cz + hd },
+      { x: cx + hw, y: cy + hh, z: cz + hd },
+      { x: cx - hw, y: cy + hh, z: cz + hd }
+    ];
+
+    const projected = vertices.map(v => project(v.x, v.y, v.z));
+
+    const faces = [
+      { idx: [0, 1, 2, 3] },
+      { idx: [5, 4, 7, 6] },
+      { idx: [4, 0, 3, 7] },
+      { idx: [1, 5, 6, 2] },
+      { idx: [4, 5, 1, 0] },
+      { idx: [3, 2, 6, 7] }
+    ];
+
+    faces.sort((a, b) => {
+      const za = a.idx.reduce((sum, i) => sum + projected[i].z, 0) / 4;
+      const zb = b.idx.reduce((sum, i) => sum + projected[i].z, 0) / 4;
+      return zb - za;
+    });
+
+    faces.forEach(f => {
+      ctx.beginPath();
+      ctx.lineJoin = "round";
+      f.idx.forEach((vi, idx) => {
+        const p = projected[vi];
+        if (idx === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = fillColor;
+      ctx.fill();
+      if (strokeColor) {
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = Math.max(1, 1.2 * projected[0].scale);
+        ctx.stroke();
+      }
+    });
+  }
+
+  function drawSphere3D(x, y, z, radius, color, glowColor, label = "") {
+    const p = project(x, y, z);
+    const r = Math.max(2.5, radius * p.scale);
+    ctx.save();
+    if (glowColor) {
+      ctx.shadowBlur = Math.min(18, 10 * p.scale);
+      ctx.shadowColor = glowColor;
+    }
+    const grad = ctx.createRadialGradient(p.x - r * 0.3, p.y - r * 0.3, r * 0.08, p.x, p.y, r);
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(0.32, color);
+    grad.addColorStop(1, "rgba(2, 6, 23, 0.7)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (label && p.scale > 0.5) {
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#ffffff";
+      const fontSize = Math.max(9.5, Math.round(10.5 * p.scale));
+      ctx.font = `bold ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, p.x, p.y - r - 7 * p.scale);
+    }
+    ctx.restore();
+  }
+
+  function drawLabel3D(x, y, z, text, subtext = "", color = "#f8fafc") {
+    const p = project(x, y, z);
+    ctx.save();
+    const mainSize = Math.max(10.5, Math.round(12.5 * p.scale));
+    ctx.font = `bold ${mainSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Bengali", sans-serif`;
+    ctx.fillStyle = color;
+    ctx.textAlign = "center";
+    ctx.fillText(text, p.x, p.y);
+    if (subtext) {
+      const subSize = Math.max(8.5, Math.round(10 * p.scale));
+      ctx.font = `${subSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Bengali", sans-serif`;
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText(subtext, p.x, p.y + 14.5 * p.scale);
+    }
+    ctx.restore();
+  }
+
+  // Particles
+  const electronParticles = [];
+  for (let i = 0; i < 14; i++) {
+    electronParticles.push({ t: i / 14 });
+  }
+
+  // Zn2+ ions dissolving from Zn rod (-150) into left beaker (-185 to -85)
+  const zn2Particles = [];
+  for (let i = 0; i < 9; i++) {
+    zn2Particles.push({
+      x: -145 + Math.random() * 55,
+      y: 10 + Math.random() * 105,
+      z: (Math.random() - 0.5) * 70,
+      vx: 0.35 + Math.random() * 0.25,
+      vy: (Math.random() - 0.5) * 0.3
+    });
+  }
+
+  // Cu2+ ions in right beaker (+85 to +185) depositing onto Cu rod (+150)
+  const cu2Particles = [];
+  for (let i = 0; i < 9; i++) {
+    cu2Particles.push({
+      x: 85 + Math.random() * 55,
+      y: 10 + Math.random() * 105,
+      z: (Math.random() - 0.5) * 70,
+      vx: 0.35 + Math.random() * 0.25
+    });
+  }
+
+  // Salt Bridge Ions: Cl- moves Right -> Left; K+ moves Left -> Right
+  const clParticles = [];
+  const kParticles = [];
+  for (let i = 0; i < 6; i++) {
+    clParticles.push({ t: i / 6 });
+    kParticles.push({ t: i / 6 });
+  }
+
+  // External Wire Path: Zn rod top (-150, -65) -> Up (-150, -175) -> Voltmeter/Bulb (0, -175) -> Right (+150, -175) -> Cu rod top (+150, -65)
+  const wirePath = [
+    { x: -150, y: -65, z: 0 },
+    { x: -150, y: -175, z: 0 },
+    { x: 0,    y: -175, z: 0 },
+    { x: 150,  y: -175, z: 0 },
+    { x: 150,  y: -65, z: 0 }
+  ];
+
+  // Inverted U-Tube Salt Bridge Path: Left Beaker (-85, 55) -> Up (-85, -85) -> Across (+85, -85) -> Right Beaker (+85, 55)
+  const saltBridgePath = [
+    { x: -85, y: 55, z: 0 },
+    { x: -85, y: -85, z: 0 },
+    { x: 85,  y: -85, z: 0 },
+    { x: 85,  y: 55, z: 0 }
+  ];
+
+  function getPointOnPath(path, t) {
+    const totalSegs = path.length - 1;
+    const clamped = Math.max(0, Math.min(0.9999, t));
+    const scaled = clamped * totalSegs;
+    const idx = Math.min(Math.floor(scaled), totalSegs - 1);
+    const localT = scaled - idx;
+    const p1 = path[idx];
+    const p2 = path[idx + 1];
+    return {
+      x: p1.x + (p2.x - p1.x) * localT,
+      y: p1.y + (p2.y - p1.y) * localT,
+      z: p1.z + (p2.z - p1.z) * localT
+    };
+  }
+
+  function update(dt) {
+    if (!isPlaying || !saltBridgeConnected) return;
+    const step = dt * simSpeed * 60;
+
+    if (autoRotate && !isDragging && !isPanning) {
+      rotY += 0.004 * rotDir * step;
+      if (rotY > 0.5) rotDir = -1;
+      if (rotY < -0.5) rotDir = 1;
+    }
+
+    rodMassProgress = Math.min(0.85, rodMassProgress + 0.0004 * step);
+
+    // Electrons move Anode (-150) -> Cathode (+150)
+    electronParticles.forEach(p => {
+      p.t += 0.005 * step;
+      if (p.t >= 1) p.t -= 1;
+    });
+
+    // Zn2+ dissolves off Zn rod into solution
+    zn2Particles.forEach(p => {
+      p.x += p.vx * step;
+      p.y += p.vy * step;
+      if (p.x > -82) {
+        p.x = -142;
+        p.y = 10 + Math.random() * 105;
+        p.z = (Math.random() - 0.5) * 65;
+      }
+    });
+
+    // Cu2+ deposits onto Cu rod
+    cu2Particles.forEach(p => {
+      p.x += p.vx * step;
+      if (p.x > 142) {
+        p.x = 82;
+        p.y = 10 + Math.random() * 105;
+        p.z = (Math.random() - 0.5) * 65;
+      }
+    });
+
+    // Salt bridge ions:
+    // Cl- moves from Right (t=1) to Left (t=0) to neutralize excess Zn2+
+    clParticles.forEach(p => {
+      p.t -= 0.004 * step;
+      if (p.t < 0) p.t += 1;
+    });
+
+    // K+ moves from Left (t=0) to Right (t=1) to neutralize excess SO4^2-
+    kParticles.forEach(p => {
+      p.t += 0.004 * step;
+      if (p.t >= 1) p.t -= 1;
+    });
+  }
+
+  function draw() {
+    ensureSize();
+    ctx.clearRect(0, 0, width, height);
+
+    // 3D Floor Grid
+    ctx.save();
+    for (let gx = -260; gx <= 260; gx += 65) {
+      drawLine3D({ x: gx, y: 145, z: -110 }, { x: gx, y: 145, z: 110 }, "rgba(56, 189, 248, 0.12)", 1);
+    }
+    for (let gz = -110; gz <= 110; gz += 55) {
+      drawLine3D({ x: -260, y: 145, z: gz }, { x: 260, y: 145, z: gz }, "rgba(56, 189, 248, 0.12)", 1);
+    }
+    ctx.restore();
+
+    // 1. External Wire + Voltmeter / Bulb (1.10 V)
+    const wireColor = saltBridgeConnected ? "#eab308" : "#475569";
+    for (let i = 0; i < wirePath.length - 1; i++) {
+      drawLine3D(wirePath[i], wirePath[i + 1], wireColor, 3.8);
+    }
+
+    const meterPos = project(0, -175, 0);
+    ctx.save();
+    if (saltBridgeConnected) {
+      const glow = ctx.createRadialGradient(meterPos.x, meterPos.y, 4, meterPos.x, meterPos.y, 38 * meterPos.scale);
+      glow.addColorStop(0, "rgba(74, 222, 128, 0.55)");
+      glow.addColorStop(1, "rgba(74, 222, 128, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(meterPos.x, meterPos.y, 38 * meterPos.scale, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const mw = 84 * meterPos.scale;
+    const mh = 32 * meterPos.scale;
+    ctx.fillStyle = "#0f172a";
+    ctx.strokeStyle = saltBridgeConnected ? "#4ade80" : "#ef4444";
+    ctx.lineWidth = Math.max(1.8, 2.2 * meterPos.scale);
+    ctx.beginPath();
+    ctx.roundRect(meterPos.x - mw / 2, meterPos.y - mh / 2, mw, mh, 7 * meterPos.scale);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = saltBridgeConnected ? "#4ade80" : "#f87171";
+    ctx.font = `bold ${Math.max(10, Math.round(12 * meterPos.scale))}px monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(saltBridgeConnected ? "⚡ 1.10 V" : "0.00 V", meterPos.x, meterPos.y);
+    ctx.restore();
+
+    drawLabel3D(
+      0, -206, 0,
+      saltBridgeConnected ? "ভোল্টমিটার রিডিং: 1.10 V (বিদ্যুৎ চলছে)" : "বর্তনী বিচ্ছিন্ন! (লবণ সেতু নেই)",
+      saltBridgeConnected ? "e⁻ প্রবাহ: Zn (-) → Cu (+) | বিদ্যুৎ প্রবাহ: Cu → Zn" : "চার্জ জমে যাওয়ায় ইলেকট্রন প্রবাহ বন্ধ",
+      saltBridgeConnected ? "#4ade80" : "#f87171"
+    );
+
+    // 2. Salt Bridge (Inverted U-Tube containing KCl / KNO3)
+    if (saltBridgeConnected) {
+      for (let i = 0; i < saltBridgePath.length - 1; i++) {
+        drawLine3D(saltBridgePath[i], saltBridgePath[i + 1], "rgba(192, 132, 252, 0.35)", 18);
+        drawLine3D(saltBridgePath[i], saltBridgePath[i + 1], "rgba(216, 180, 254, 0.7)", 2);
+      }
+      drawLabel3D(0, -106, 0, "লবণ সেতু (Salt Bridge)", "KCl / KNO₃ জেল", "#d8b4fe");
+    }
+
+    // 3. Electrodes: Left = Zinc Anode (-), Right = Copper Cathode (+)
+    // Zn rod thins slightly as it oxidizes; Cu rod thickens slightly as Cu deposits
+    const znWidth = Math.max(14, 24 - rodMassProgress * 8);
+    const cuWidth = Math.min(32, 22 + rodMassProgress * 9);
+
+    drawBox3D(-150, 22, 0, znWidth, 175, 26, "rgba(148, 163, 184, 0.92)", "#e2e8f0");
+    drawLabel3D(-165, -84, 0, "জিংক অ্যানোড (-)", "Zn → Zn²⁺ + 2e⁻", "#cbd5e1");
+
+    drawBox3D(150, 22, 0, cuWidth, 175, 26, "rgba(234, 88, 12, 0.92)", "#fdba74");
+    drawLabel3D(165, -84, 0, "কপার ক্যাথোড (+)", "Cu²⁺ + 2e⁻ → Cu", "#fb923c");
+
+    // 4. Two Glass Beakers & Electrolytes
+    // Left Beaker: Colorless / Faint Zinc Sulfate (ZnSO4) solution
+    drawBox3D(-135, 62, 0, 135, 145, 110, "rgba(148, 163, 184, 0.14)", "rgba(203, 213, 225, 0.5)");
+    drawBox3D(-135, 45, 0, 142, 182, 116, "rgba(255, 255, 255, 0.04)", "rgba(148, 163, 184, 0.45)");
+    drawLabel3D(-135, 156, 0, "ZnSO₄ দ্রবণ (1M)", "বাম অর্ধকোষ (Oxidation)", "#cbd5e1");
+
+    // Right Beaker: Deep Blue Copper Sulfate (CuSO4) solution
+    drawBox3D(135, 62, 0, 135, 145, 110, "rgba(2, 132, 199, 0.34)", "rgba(56, 189, 248, 0.65)");
+    drawBox3D(135, 45, 0, 142, 182, 116, "rgba(255, 255, 255, 0.04)", "rgba(56, 189, 248, 0.5)");
+    drawLabel3D(135, 156, 0, "CuSO₄ দ্রবণ (1M)", "ডান অর্ধকোষ (Reduction)", "#38bdf8");
+
+    // 5. Animated Ions & Electrons
+    if (saltBridgeConnected) {
+      electronParticles.forEach(p => {
+        const pos = getPointOnPath(wirePath, p.t);
+        drawSphere3D(pos.x, pos.y, pos.z, 5.2, "#facc15", "#eab308", "e⁻");
+      });
+
+      clParticles.forEach(p => {
+        const pos = getPointOnPath(saltBridgePath, p.t);
+        drawSphere3D(pos.x, pos.y, -4, 4.5, "#4ade80", "#16a34a", "Cl⁻");
+      });
+
+      kParticles.forEach(p => {
+        const pos = getPointOnPath(saltBridgePath, p.t);
+        drawSphere3D(pos.x, pos.y, 4, 4.5, "#e879f9", "#c026d3", "K⁺");
+      });
+    }
+
+    zn2Particles.forEach(p => {
+      drawSphere3D(p.x, p.y, p.z, 5, "#cbd5e1", "#94a3b8", "Zn²⁺");
+    });
+
+    cu2Particles.forEach(p => {
+      drawSphere3D(p.x, p.y, p.z, 5.2, "#38bdf8", "#0284c7", "Cu²⁺");
+    });
+  }
+
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

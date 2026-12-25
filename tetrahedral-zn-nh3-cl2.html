@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tetrahedral [Zn(NH3)2Cl2] 3D</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            touch-action: none;
+            user-select: none;
+        }
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+        #header {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #f8fafc;
+            font-size: 15px;
+            font-weight: 600;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 8px 16px;
+            border-radius: 24px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            z-index: 10;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+        #subinfo {
+            position: fixed;
+            top: 58px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #38bdf8;
+            font-size: 12px;
+            font-weight: 500;
+            background: rgba(15, 23, 42, 0.65);
+            padding: 4px 12px;
+            border-radius: 14px;
+            z-index: 10;
+            white-space: nowrap;
+        }
+        #legend {
+            position: fixed;
+            top: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 5px 14px;
+            border-radius: 16px;
+            font-size: 12px;
+            color: #cbd5e1;
+            z-index: 10;
+            white-space: nowrap;
+        }
+        .dot {
+            display: inline-block;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            margin-right: 4px;
+        }
+        #controls {
+            position: fixed;
+            bottom: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+            flex-wrap: wrap;
+            justify-content: center;
+            width: 94%;
+        }
+        button {
+            padding: 9px 14px;
+            font-size: 13px;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            background: rgba(37, 99, 235, 0.9);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
+        button.secondary {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+        }
+        button:active {
+            transform: scale(0.96);
+        }
+        #hint {
+            position: fixed;
+            bottom: 68px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #94a3b8;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body>
+    <div id="header">চতুস্তলকীয় যৌগ: [Zn(NH₃)₂Cl₂]</div>
+    <div id="subinfo">সব বন্ধন কোণ = 109.5° (সিস-ট্রান্স নেই)</div>
+    <div id="legend">
+        <span><i class="dot" style="background:#a855f7;"></i>Zn</span>
+        <span><i class="dot" style="background:#22c55e;"></i>Cl</span>
+        <span><i class="dot" style="background:#3b82f6;"></i>N</span>
+        <span><i class="dot" style="background:#e2e8f0;"></i>H</span>
+    </div>
+    <div id="hint">আঙুল দিয়ে ঘোরান • দুই আঙুলে জুম করুন</div>
+    <div id="controls">
+        <button id="toggleBtn">Pause / Play</button>
+        <button id="cageBtn" class="secondary">চতুস্তলক খাঁচা: ON</button>
+        <button id="resetBtn" class="secondary">Reset</button>
+    </div>
+    <canvas id="canvas"></canvas>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+
+            let width = 360, height = 640, scaleFactor = 75;
+
+            function resize() {
+                width = window.innerWidth || document.documentElement.clientWidth || 360;
+                height = window.innerHeight || document.documentElement.clientHeight || 640;
+                const dpr = Math.min(window.devicePixelRatio || 1, 3);
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                scaleFactor = Math.max(55, Math.min(width, height) * 0.19);
+            }
+
+            window.addEventListener('resize', resize);
+            window.addEventListener('load', resize);
+            resize();
+
+            const atoms = [{"x": 0.0, "y": 0.0, "z": 0.0, "r": 0.56, "cLight": "#e9d5ff", "cMid": "#9333ea", "cDark": "#581c87", "cRim": "#2e1065", "sym": "Zn", "tColor": "#ffffff"}, {"x": 1.241, "y": 1.241, "z": 1.241, "r": 0.46, "cLight": "#bbf7d0", "cMid": "#22c55e", "cDark": "#15803d", "cRim": "#052e16", "sym": "Cl", "tColor": "#ffffff"}, {"x": 1.241, "y": -1.241, "z": -1.241, "r": 0.46, "cLight": "#bbf7d0", "cMid": "#22c55e", "cDark": "#15803d", "cRim": "#052e16", "sym": "Cl", "tColor": "#ffffff"}, {"x": -1.184, "y": 1.184, "z": -1.184, "r": 0.4, "cLight": "#bfdbfe", "cMid": "#3b82f6", "cDark": "#1d4ed8", "cRim": "#172554", "sym": "N", "tColor": "#ffffff"}, {"x": -1.184, "y": -1.184, "z": 1.184, "r": 0.4, "cLight": "#bfdbfe", "cMid": "#3b82f6", "cDark": "#1d4ed8", "cRim": "#172554", "sym": "N", "tColor": "#ffffff"}, {"x": -1.341, "y": 0.776, "z": -1.906, "r": 0.23, "cLight": "#ffffff", "cMid": "#e2e8f0", "cDark": "#94a3b8", "cRim": "#475569", "sym": "H", "tColor": "#0f172a"}, {"x": -1.906, "y": 1.341, "z": -0.776, "r": 0.23, "cLight": "#ffffff", "cMid": "#e2e8f0", "cDark": "#94a3b8", "cRim": "#475569", "sym": "H", "tColor": "#0f172a"}, {"x": -0.776, "y": 1.906, "z": -1.341, "r": 0.23, "cLight": "#ffffff", "cMid": "#e2e8f0", "cDark": "#94a3b8", "cRim": "#475569", "sym": "H", "tColor": "#0f172a"}, {"x": -1.341, "y": -0.776, "z": 1.906, "r": 0.23, "cLight": "#ffffff", "cMid": "#e2e8f0", "cDark": "#94a3b8", "cRim": "#475569", "sym": "H", "tColor": "#0f172a"}, {"x": -1.906, "y": -1.341, "z": 0.776, "r": 0.23, "cLight": "#ffffff", "cMid": "#e2e8f0", "cDark": "#94a3b8", "cRim": "#475569", "sym": "H", "tColor": "#0f172a"}, {"x": -0.776, "y": -1.906, "z": 1.341, "r": 0.23, "cLight": "#ffffff", "cMid": "#e2e8f0", "cDark": "#94a3b8", "cRim": "#475569", "sym": "H", "tColor": "#0f172a"}];
+            const bonds = [[0, 1], [0, 2], [0, 3], [0, 4], [3, 5], [3, 6], [3, 7], [4, 8], [4, 9], [4, 10]];
+            const tetFaces = [[1, 2, 3], [1, 2, 4], [1, 3, 4], [2, 3, 4]];
+
+            let rotX = 0.35;
+            let rotY = 0.50;
+            let zoom = 1.0;
+            let isRotating = true;
+            let showCage = true;
+
+            document.getElementById('toggleBtn').addEventListener('click', function() {
+                isRotating = !isRotating;
+            });
+
+            const cageBtn = document.getElementById('cageBtn');
+            cageBtn.addEventListener('click', function() {
+                showCage = !showCage;
+                cageBtn.textContent = showCage ? 'চতুস্তলক খাঁচা: ON' : 'চতুস্তলক খাঁচা: OFF';
+            });
+
+            document.getElementById('resetBtn').addEventListener('click', function() {
+                rotX = 0.35;
+                rotY = 0.50;
+                zoom = 1.0;
+                isRotating = true;
+            });
+
+            let isDragging = false;
+            let lastX = 0, lastY = 0;
+            let lastPinchDist = 0;
+
+            canvas.addEventListener('touchstart', function(e) {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    lastX = e.touches[0].clientX;
+                    lastY = e.touches[0].clientY;
+                } else if (e.touches.length === 2) {
+                    isDragging = false;
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    lastPinchDist = Math.hypot(dx, dy);
+                }
+            }, { passive: false });
+
+            canvas.addEventListener('touchmove', function(e) {
+                e.preventDefault();
+                if (e.touches.length === 1 && isDragging) {
+                    const dx = e.touches[0].clientX - lastX;
+                    const dy = e.touches[0].clientY - lastY;
+                    rotY += dx * 0.012;
+                    rotX += dy * 0.012;
+                    lastX = e.touches[0].clientX;
+                    lastY = e.touches[0].clientY;
+                } else if (e.touches.length === 2) {
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    const dist = Math.hypot(dx, dy);
+                    if (lastPinchDist > 0) {
+                        zoom *= dist / lastPinchDist;
+                        zoom = Math.max(0.45, Math.min(2.8, zoom));
+                    }
+                    lastPinchDist = dist;
+                }
+            }, { passive: false });
+
+            canvas.addEventListener('touchend', function() {
+                isDragging = false;
+                lastPinchDist = 0;
+            });
+
+            canvas.addEventListener('mousedown', function(e) {
+                isDragging = true;
+                lastX = e.clientX;
+                lastY = e.clientY;
+            });
+
+            window.addEventListener('mousemove', function(e) {
+                if (!isDragging) return;
+                const dx = e.clientX - lastX;
+                const dy = e.clientY - lastY;
+                rotY += dx * 0.01;
+                rotX += dy * 0.01;
+                lastX = e.clientX;
+                lastY = e.clientY;
+            });
+
+            window.addEventListener('mouseup', function() {
+                isDragging = false;
+            });
+
+            canvas.addEventListener('wheel', function(e) {
+                e.preventDefault();
+                zoom *= e.deltaY < 0 ? 1.1 : 0.9;
+                zoom = Math.max(0.45, Math.min(2.8, zoom));
+            }, { passive: false });
+
+            function project(x, y, z) {
+                const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+                let x1 = x * cosY - z * sinY;
+                let z1 = z * cosY + x * sinY;
+
+                const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+                let y2 = y * cosX - z1 * sinX;
+                let z2 = z1 * cosX + y * sinX;
+
+                const fov = 7.5;
+                const factor = (fov / (fov + z2)) * scaleFactor * zoom;
+                return {
+                    sx: width / 2 + x1 * factor,
+                    sy: height / 2 + y2 * factor,
+                    z: z2,
+                    scale: factor
+                };
+            }
+
+            function drawCylinderBond(p1, p2, r1, r2) {
+                const dx = p2.sx - p1.sx;
+                const dy = p2.sy - p1.sy;
+                const len = Math.hypot(dx, dy);
+                if (len < 1) return;
+
+                const nx = -dy / len;
+                const ny = dx / len;
+                const halfW1 = Math.max(2.5, r1 * 0.24);
+                const halfW2 = Math.max(2.5, r2 * 0.24);
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(p1.sx + nx * halfW1, p1.sy + ny * halfW1);
+                ctx.lineTo(p2.sx + nx * halfW2, p2.sy + ny * halfW2);
+                ctx.lineTo(p2.sx - nx * halfW2, p2.sy - ny * halfW2);
+                ctx.lineTo(p1.sx - nx * halfW1, p1.sy - ny * halfW1);
+                ctx.closePath();
+
+                const grad = ctx.createLinearGradient(
+                    p1.sx + nx * halfW1, p1.sy + ny * halfW1,
+                    p1.sx - nx * halfW1, p1.sy - ny * halfW1
+                );
+                grad.addColorStop(0, '#f8fafc');
+                grad.addColorStop(0.35, '#94a3b8');
+                grad.addColorStop(0.85, '#334155');
+                grad.addColorStop(1, '#1e293b');
+
+                ctx.fillStyle = grad;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function drawSphere(sx, sy, r, cLight, cMid, cDark, cRim, symbol, textColor) {
+                if (r <= 1) return;
+
+                ctx.save();
+                ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+                ctx.shadowBlur = r * 0.45;
+                ctx.shadowOffsetX = r * 0.12;
+                ctx.shadowOffsetY = r * 0.18;
+
+                const grad = ctx.createRadialGradient(
+                    sx - r * 0.34, sy - r * 0.34, r * 0.05,
+                    sx, sy, r
+                );
+                grad.addColorStop(0, cLight);
+                grad.addColorStop(0.35, cMid);
+                grad.addColorStop(0.82, cDark);
+                grad.addColorStop(1, cRim);
+
+                ctx.beginPath();
+                ctx.arc(sx, sy, r, 0, Math.PI * 2);
+                ctx.fillStyle = grad;
+                ctx.fill();
+                ctx.restore();
+
+                ctx.save();
+                const specGrad = ctx.createRadialGradient(
+                    sx - r * 0.36, sy - r * 0.36, 0,
+                    sx - r * 0.36, sy - r * 0.36, r * 0.42
+                );
+                specGrad.addColorStop(0, 'rgba(255, 255, 255, 0.75)');
+                specGrad.addColorStop(0.6, 'rgba(255, 255, 255, 0.15)');
+                specGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                ctx.beginPath();
+                ctx.arc(sx, sy, r, 0, Math.PI * 2);
+                ctx.fillStyle = specGrad;
+                ctx.fill();
+                ctx.restore();
+
+                ctx.save();
+                ctx.fillStyle = textColor;
+                ctx.font = 'bold ' + Math.max(11, Math.round(r * 0.78)) + 'px Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                if (textColor === '#ffffff') {
+                    ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+                    ctx.shadowBlur = 4;
+                }
+                ctx.fillText(symbol, sx, sy + 1);
+                ctx.restore();
+            }
+
+            function render() {
+                ctx.clearRect(0, 0, width, height);
+
+                if (isRotating && !isDragging) {
+                    rotY += 0.011;
+                }
+
+                const projected = atoms.map(function(a, i) {
+                    const p = project(a.x, a.y, a.z);
+                    return {
+                        atom: a,
+                        idx: i,
+                        proj: p,
+                        radius: a.r * p.scale
+                    };
+                });
+
+                // Draw translucent tetrahedral cage behind/around
+                if (showCage) {
+                    const sortedFaces = tetFaces.map(function(f) {
+                        const p0 = projected[f[0]].proj;
+                        const p1 = projected[f[1]].proj;
+                        const p2 = projected[f[2]].proj;
+                        return { p0: p0, p1: p1, p2: p2, z: (p0.z + p1.z + p2.z) / 3 };
+                    }).sort(function(a, b) { return b.z - a.z; });
+
+                    sortedFaces.forEach(function(face) {
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.moveTo(face.p0.sx, face.p0.sy);
+                        ctx.lineTo(face.p1.sx, face.p1.sy);
+                        ctx.lineTo(face.p2.sx, face.p2.sy);
+                        ctx.closePath();
+                        ctx.fillStyle = 'rgba(56, 189, 248, 0.045)';
+                        ctx.fill();
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+                        ctx.lineWidth = 1.2;
+                        ctx.setLineDash([4, 4]);
+                        ctx.stroke();
+                        ctx.restore();
+                    });
+                }
+
+                const renderList = [];
+
+                projected.forEach(function(p) {
+                    renderList.push({ type: 'atom', z: p.proj.z, data: p });
+                });
+
+                bonds.forEach(function(b) {
+                    const a1 = projected[b[0]];
+                    const a2 = projected[b[1]];
+                    renderList.push({
+                        type: 'bond',
+                        z: (a1.proj.z + a2.proj.z) / 2 + 0.05,
+                        p1: a1.proj,
+                        p2: a2.proj,
+                        r1: a1.radius,
+                        r2: a2.radius
+                    });
+                });
+
+                renderList.sort(function(a, b) { return b.z - a.z; });
+
+                renderList.forEach(function(item) {
+                    if (item.type === 'bond') {
+                        drawCylinderBond(item.p1, item.p2, item.r1, item.r2);
+                    } else {
+                        const a = item.data.atom;
+                        const p = item.data.proj;
+                        const r = item.data.radius;
+                        drawSphere(p.sx, p.sy, r, a.cLight, a.cMid, a.cDark, a.cRim, a.sym, a.tColor);
+                    }
+                });
+
+                // Draw subtle 109.5 deg angle arc between Cl1 (1) and Cl2 (2) around Zn (0)
+                const pZn = projected[0].proj;
+                const pCl1 = projected[1].proj;
+                const pCl2 = projected[2].proj;
+                const ang1 = Math.atan2(pCl1.sy - pZn.sy, pCl1.sx - pZn.sx);
+                const ang2 = Math.atan2(pCl2.sy - pZn.sy, pCl2.sx - pZn.sx);
+                const arcR = 32 * zoom;
+
+                ctx.save();
+                ctx.beginPath();
+                let diff = ang2 - ang1;
+                while (diff > Math.PI) diff -= 2 * Math.PI;
+                while (diff < -Math.PI) diff += 2 * Math.PI;
+                ctx.arc(pZn.sx, pZn.sy, arcR, ang1, ang1 + diff, diff < 0);
+                ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                const midAng = ang1 + diff / 2;
+                const tx = pZn.sx + Math.cos(midAng) * (arcR + 18);
+                const ty = pZn.sy + Math.sin(midAng) * (arcR + 18);
+                ctx.fillStyle = '#fde047';
+                ctx.font = 'bold 11px Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('109.5°', tx, ty);
+                ctx.restore();
+
+                requestAnimationFrame(render);
+            }
+
+            render();
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>[Pt(NH3)(py)BrCl] - 3D Slice Cutting & Symmetry Plane</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 50% 35%, #1e293b 0%, #090e1a 100%);
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .header {
+    padding: 10px 16px;
+    background: rgba(15, 23, 42, 0.9);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+  }
+  .header h1 { font-size: 15px; font-weight: 700; color: #38bdf8; }
+  .header p { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+  .pill {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #6ee7b7;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+  }
+  #stage {
+    flex: 1;
+    position: relative;
+    touch-action: none;
+    cursor: grab;
+  }
+  #stage:active { cursor: grabbing; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .legend {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    pointer-events: none;
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; color: #e2e8f0; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .hint {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #cbd5e1;
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .controls {
+    background: rgba(15, 23, 42, 0.95);
+    border-top: 1px solid rgba(148, 163, 184, 0.2);
+    padding: 12px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 10;
+  }
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #1e293b;
+    border: 1px solid #334155;
+    padding: 8px 12px;
+    border-radius: 10px;
+  }
+  .switch-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  .switch-status {
+    font-size: 11px;
+    color: #38bdf8;
+    display: block;
+    margin-top: 1px;
+  }
+  .toggle-switch {
+    position: relative;
+    width: 56px;
+    height: 30px;
+    display: inline-block;
+  }
+  .toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .slider-toggle {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #475569;
+    transition: 0.3s;
+    border-radius: 30px;
+  }
+  .slider-toggle:before {
+    position: absolute;
+    content: "";
+    height: 22px;
+    width: 22px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: 0.3s;
+    border-radius: 50%;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+  }
+  input:checked + .slider-toggle {
+    background-color: #0284c7;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+  }
+  input:checked + .slider-toggle:before {
+    transform: translateX(26px);
+  }
+  .slider-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .slider-box label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #e2e8f0;
+    min-width: 125px;
+  }
+  input[type="range"] {
+    flex: 1;
+    -webkit-appearance: none;
+    height: 6px;
+    background: #334155;
+    border-radius: 5px;
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: #38bdf8;
+    cursor: pointer;
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+  }
+  .val-tag {
+    min-width: 44px;
+    text-align: center;
+    background: #1e293b;
+    border: 1px solid #334155;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #38bdf8;
+  }
+  .btn-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  button {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    padding: 9px 6px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  button.active {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #ffffff;
+  }
+  button:active { transform: scale(0.96); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>[Pt(NH₃)(py)BrCl] — 3D স্লাইস কাটিং</h1>
+    <p>সমতলীয় বর্গাকৃতি MABCD যৌগের আণবিক প্রতিসাম্য তল</p>
+  </div>
+  <div class="pill">আলোক নিষ্ক্রিয়</div>
+</div>
+
+<div id="stage">
+  <div class="legend">
+    <div class="legend-item"><span class="dot" style="background:#94a3b8;"></span> Pt (প্ল্যাটিনাম - কেন্দ্রীয়)</div>
+    <div class="legend-item"><span class="dot" style="background:#ef4444;"></span> Br (ব্রোমিন)</div>
+    <div class="legend-item"><span class="dot" style="background:#22c55e;"></span> Cl (ক্লোরিন)</div>
+    <div class="legend-item"><span class="dot" style="background:#3b82f6;"></span> NH₃ (অ্যামোনিয়া: N + 3H)</div>
+    <div class="legend-item"><span class="dot" style="background:#f59e0b;"></span> py (পিরিডিন রিং)</div>
+  </div>
+  <div class="hint">আঙুল দিয়ে ৩৬০° ঘোরান • দুই আঙুলে জুম করুন</div>
+  <canvas id="canvas"></canvas>
+</div>
+
+<div class="controls">
+  <div class="switch-row">
+    <div>
+      <span class="switch-label">প্রতিসাম্য তল (Plane of Symmetry)</span>
+      <span class="switch-status" id="planeStatusText">অবস্থা: IN (অণুর ভেতরে প্রবেশ করেছে)</span>
+    </div>
+    <label class="toggle-switch">
+      <input type="checkbox" id="planeToggleSwitch" checked>
+      <span class="slider-toggle"></span>
+    </label>
+  </div>
+
+  <div class="slider-box">
+    <label for="sliceSlider">স্লাইস কাটিং (চেরা):</label>
+    <input type="range" id="sliceSlider" min="0" max="100" value="40">
+    <span class="val-tag" id="sliceVal">40%</span>
+  </div>
+
+  <div class="btn-row">
+    <button id="btnAuto" class="active">অটো স্লাইস</button>
+    <button id="btnSide">পাশ থেকে দেখুন</button>
+    <button id="btnReset">রিসেট</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const stage = document.getElementById('stage');
+
+let W, H, DPR;
+function resize() {
+  W = stage.clientWidth;
+  H = stage.clientHeight;
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = W * DPR;
+  canvas.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+let rotX = -0.42;
+let rotY = 0.58;
+let zoom = 1.0;
+
+// Smooth plane IN / OUT animation state
+let planeIn = true;
+let planeSlideProgress = 1.0; // 1.0 = completely IN (at x=0), 0.0 = completely OUT (slid aside)
+
+let sliceGap = 0.40;
+let autoSlice = true;
+let phase = 0.4;
+
+const coreAtoms = [
+  { id: 'Pt',  x: 0,    y: 0, z: 0,    r: 34, c1: '#e2e8f0', c2: '#64748b', c3: '#1e293b', label: 'Pt' },
+  { id: 'Br',  x: -115, y: 0, z: -115, r: 30, c1: '#fca5a5', c2: '#dc2626', c3: '#7f1d1d', label: 'Br' },
+  { id: 'Cl',  x: 115,  y: 0, z: -115, r: 28, c1: '#86efac', c2: '#16a34a', c3: '#14532d', label: 'Cl' },
+  { id: 'N',   x: -105, y: 0, z: 105,  r: 24, c1: '#93c5fd', c2: '#2563eb', c3: '#1e3a8a', label: 'NH₃' },
+  { id: 'py',  x: 115,  y: 0, z: 115,  r: 28, c1: '#fde68a', c2: '#d97706', c3: '#78350f', label: 'py' }
+];
+
+const hydrogens = [
+  { id: 'H1', x: -142, y: 0, z: 95,  r: 12, c1: '#ffffff', c2: '#cbd5e1', c3: '#475569', label: 'H', parent: 3 },
+  { id: 'H2', x: -95,  y: 0, z: 142, r: 12, c1: '#ffffff', c2: '#cbd5e1', c3: '#475569', label: 'H', parent: 3 },
+  { id: 'H3', x: -135, y: 0, z: 135, r: 12, c1: '#ffffff', c2: '#cbd5e1', c3: '#475569', label: 'H', parent: 3 }
+];
+
+const allAtoms = [...coreAtoms, ...hydrogens];
+
+function project(x, y, z) {
+  const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+  const x1 = x * cosY - z * sinY;
+  const z1 = z * cosY + x * sinY;
+
+  const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+  const y2 = y * cosX - z1 * sinX;
+  const z2 = z1 * cosX + y * sinX;
+
+  const fov = 660;
+  const scale = (fov / (fov + z2)) * zoom;
+  return { x: W / 2 + x1 * scale, y: H / 2 + y2 * scale, z: z2, scale };
+}
+
+function drawBond(a1, a2, yOff, thicknessBase) {
+  const p1 = project(a1.x, a1.y + yOff, a1.z);
+  const p2 = project(a2.x, a2.y + yOff, a2.z);
+  const dx = p2.x - p1.x, dy = p2.y - p1.y;
+  const len = Math.hypot(dx, dy);
+  if (len < 1) return;
+
+  const t = Math.max(3, thicknessBase * ((p1.scale + p2.scale) * 0.5));
+  const nx = -dy / len * (t / 2), ny = dx / len * (t / 2);
+
+  const grad = ctx.createLinearGradient(p1.x + nx, p1.y + ny, p1.x - nx, p1.y - ny);
+  grad.addColorStop(0, '#475569');
+  grad.addColorStop(0.4, '#e2e8f0');
+  grad.addColorStop(1, '#334155');
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(p1.x + nx, p1.y + ny);
+  ctx.lineTo(p2.x + nx, p2.y + ny);
+  ctx.lineTo(p2.x - nx, p2.y - ny);
+  ctx.lineTo(p1.x - nx, p1.y - ny);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawAtomHalf(atom, yOff, isTop) {
+  const p = project(atom.x, atom.y + yOff, atom.z);
+  const r = atom.r * p.scale;
+
+  ctx.save();
+  ctx.translate(p.x, p.y);
+
+  const grad = ctx.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.08, 0, 0, r);
+  grad.addColorStop(0, atom.c1);
+  grad.addColorStop(0.55, atom.c2);
+  grad.addColorStop(1, atom.c3);
+
+  const tilt = Math.max(0.14, Math.abs(Math.sin(rotX)) * 0.65);
+
+  ctx.beginPath();
+  if (sliceGap <= 0.01) {
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+  } else {
+    if (isTop) {
+      ctx.arc(0, 0, r, Math.PI, 0, false);
+      ctx.ellipse(0, 0, r, r * tilt, 0, 0, Math.PI, false);
+    } else {
+      ctx.arc(0, 0, r, 0, Math.PI, false);
+      ctx.ellipse(0, 0, r, r * tilt, 0, Math.PI, 0, false);
+    }
+  }
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.lineWidth = 1.1;
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.stroke();
+
+  if (sliceGap > 0.01) {
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r, r * tilt, 0, 0, Math.PI * 2);
+    ctx.fillStyle = isTop ? 'rgba(255,255,255,0.28)' : 'rgba(56,189,248,0.35)';
+    ctx.fill();
+  }
+
+  if (sliceGap <= 0.01 || isTop) {
+    ctx.fillStyle = atom.id.startsWith('H') ? '#0f172a' : '#ffffff';
+    const fontSize = atom.id.startsWith('H') ? Math.max(8, Math.round(10 * p.scale)) : Math.max(11, Math.round(15 * p.scale));
+    ctx.font = `800 ${fontSize}px -apple-system, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (!atom.id.startsWith('H')) {
+      ctx.shadowColor = 'rgba(0,0,0,0.65)';
+      ctx.shadowBlur = 4;
+    }
+    const textY = sliceGap > 0.01 ? -r * 0.42 : 0;
+    ctx.fillText(atom.label, 0, textY);
+  }
+
+  ctx.restore();
+}
+
+function drawSymmetryPlane(xShift) {
+  if (planeSlideProgress <= 0.01) return;
+  const s = 195;
+  const alpha = planeSlideProgress;
+  const pts = [
+    project(-s + xShift, 0, -s),
+    project(s + xShift, 0, -s),
+    project(s + xShift, 0, s),
+    project(-s + xShift, 0, s)
+  ];
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.26)';
+  ctx.fill();
+
+  ctx.lineWidth = 2.2;
+  ctx.setLineDash([7, 5]);
+  ctx.strokeStyle = '#38bdf8';
+  ctx.stroke();
+
+  ctx.setLineDash([]);
+  ctx.lineWidth = 0.8;
+  ctx.strokeStyle = 'rgba(125, 211, 252, 0.25)';
+  for (let g = -130; g <= 130; g += 65) {
+    const a = project(g + xShift, 0, -s), b = project(g + xShift, 0, s);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    const c = project(-s + xShift, 0, g), d = project(s + xShift, 0, g);
+    ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+  }
+
+  ctx.fillStyle = '#7dd3fc';
+  ctx.font = 'bold 11px -apple-system, sans-serif';
+  ctx.fillText('প্রতিসাম্য তল (Plane of Symmetry)', pts[1].x - 75, pts[1].y - 8);
+  ctx.restore();
+}
+
+const sliceSlider = document.getElementById('sliceSlider');
+const sliceVal = document.getElementById('sliceVal');
+const planeToggleSwitch = document.getElementById('planeToggleSwitch');
+const planeStatusText = document.getElementById('planeStatusText');
+
+function render() {
+  // Smoothly animate plane sliding IN (0) or OUT (380)
+  const targetProgress = planeIn ? 1.0 : 0.0;
+  planeSlideProgress += (targetProgress - planeSlideProgress) * 0.12;
+  const xShift = (1.0 - planeSlideProgress) * 380;
+
+  if (autoSlice) {
+    phase += 0.025;
+    // Only slice open when plane is IN
+    const effectiveFactor = planeSlideProgress;
+    sliceGap = ((Math.sin(phase) + 1) * 0.42) * effectiveFactor;
+    const pct = Math.round(sliceGap * 100);
+    sliceSlider.value = pct;
+    sliceVal.textContent = pct + '%';
+  }
+
+  ctx.clearRect(0, 0, W, H);
+  const sep = sliceGap * 55;
+  const list = [];
+
+  const layers = sliceGap <= 0.01 ? [{ y: 0, top: true }] : [{ y: -sep, top: true }, { y: sep, top: false }];
+
+  layers.forEach(layer => {
+    for (let i = 1; i < coreAtoms.length; i++) {
+      const zMid = project((coreAtoms[0].x + coreAtoms[i].x)/2, layer.y, (coreAtoms[0].z + coreAtoms[i].z)/2).z;
+      list.push({ type: 'bond', a1: coreAtoms[0], a2: coreAtoms[i], y: layer.y, t: 10, z: zMid });
+    }
+    hydrogens.forEach(h => {
+      const parent = coreAtoms[h.parent];
+      const zMid = project((parent.x + h.x)/2, layer.y, (parent.z + h.z)/2).z;
+      list.push({ type: 'bond', a1: parent, a2: h, y: layer.y, t: 5, z: zMid });
+    });
+    allAtoms.forEach(a => {
+      list.push({ type: 'atom', a, y: layer.y, top: layer.top, z: project(a.x, layer.y, a.z).z });
+    });
+  });
+
+  if (planeSlideProgress > 0.01) {
+    list.push({ type: 'plane', xShift, z: project(xShift, 0, 0).z });
+  }
+  list.sort((a, b) => b.z - a.z);
+
+  for (const item of list) {
+    if (item.type === 'plane') drawSymmetryPlane(item.xShift);
+    else if (item.type === 'bond') drawBond(item.a1, item.a2, item.y, item.t);
+    else drawAtomHalf(item.a, item.y, item.top);
+  }
+
+  requestAnimationFrame(render);
+}
+render();
+
+// Touch & Mouse Orbit
+let dragging = false, lx = 0, ly = 0, pinch = null, baseZoom = 1;
+
+stage.addEventListener('mousedown', e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+window.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  rotY += (e.clientX - lx) * 0.01;
+  rotX += (e.clientY - ly) * 0.01;
+  lx = e.clientX; ly = e.clientY;
+});
+window.addEventListener('mouseup', () => dragging = false);
+
+stage.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoom = Math.max(0.45, Math.min(2.4, zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+}, { passive: false });
+
+stage.addEventListener('touchstart', e => {
+  if (e.touches.length === 1) {
+    dragging = true;
+    lx = e.touches[0].clientX;
+    ly = e.touches[0].clientY;
+  } else if (e.touches.length === 2) {
+    dragging = false;
+    pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    baseZoom = zoom;
+  }
+}, { passive: false });
+
+stage.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (e.touches.length === 1 && dragging) {
+    rotY += (e.touches[0].clientX - lx) * 0.012;
+    rotX += (e.touches[0].clientY - ly) * 0.012;
+    lx = e.touches[0].clientX;
+    ly = e.touches[0].clientY;
+  } else if (e.touches.length === 2 && pinch) {
+    const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    zoom = Math.max(0.45, Math.min(2.4, baseZoom * (d / pinch)));
+  }
+}, { passive: false });
+
+stage.addEventListener('touchend', () => { dragging = false; pinch = null; });
+
+// Toggle Switch for Plane IN / OUT
+planeToggleSwitch.addEventListener('change', e => {
+  planeIn = e.target.checked;
+  if (planeIn) {
+    planeStatusText.textContent = 'অবস্থা: IN (অণুর ভেতরে প্রবেশ করেছে)';
+    planeStatusText.style.color = '#38bdf8';
+  } else {
+    planeStatusText.textContent = 'অবস্থা: OUT (বাইরে বেরিয়ে গেছে)';
+    planeStatusText.style.color = '#fb7185';
+    if (!autoSlice) {
+      sliceGap = 0;
+      sliceSlider.value = 0;
+      sliceVal.textContent = '0%';
+    }
+  }
+});
+
+sliceSlider.addEventListener('input', e => {
+  autoSlice = false;
+  document.getElementById('btnAuto').classList.remove('active');
+  sliceGap = e.target.value / 100;
+  sliceVal.textContent = e.target.value + '%';
+});
+
+document.getElementById('btnAuto').addEventListener('click', function() {
+  autoSlice = !autoSlice;
+  this.classList.toggle('active', autoSlice);
+});
+
+document.getElementById('btnSide').addEventListener('click', () => {
+  autoSlice = false;
+  document.getElementById('btnAuto').classList.remove('active');
+  planeIn = true;
+  planeToggleSwitch.checked = true;
+  planeStatusText.textContent = 'অবস্থা: IN (অণুর ভেতরে প্রবেশ করেছে)';
+  planeStatusText.style.color = '#38bdf8';
+  rotX = -0.05;
+  rotY = 0.78;
+  sliceGap = 0.75;
+  sliceSlider.value = 75;
+  sliceVal.textContent = '75%';
+});
+
+document.getElementById('btnReset').addEventListener('click', () => {
+  rotX = -0.42;
+  rotY = 0.58;
+  zoom = 1.0;
+  planeIn = true;
+  planeToggleSwitch.checked = true;
+  planeStatusText.textContent = 'অবস্থা: IN (অণুর ভেতরে প্রবেশ করেছে)';
+  planeStatusText.style.color = '#38bdf8';
+  autoSlice = true;
+  document.getElementById('btnAuto').classList.add('active');
+});
+</script>
+</body>
+</html>

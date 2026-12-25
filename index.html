@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0f172a">
+    <title>3D Chemistry App</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            touch-action: none;
+            user-select: none;
+            color: #f8fafc;
+        }
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+        /* Top App Bar */
+        #app-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            z-index: 20;
+            transition: transform 0.3s ease;
+        }
+        #app-bar.hidden {
+            transform: translateY(-100%);
+        }
+        .title-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 600px;
+        }
+        .app-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .formula-badge {
+            font-size: 13px;
+            background: rgba(56, 189, 248, 0.15);
+            color: #bae6fd;
+            padding: 3px 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+        /* Scrollable Tabs */
+        #tabs {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+            max-width: 600px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            scrollbar-width: none;
+        }
+        #tabs::-webkit-scrollbar { display: none; }
+        .tab-btn {
+            flex: 0 0 auto;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(30, 41, 59, 0.7);
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #60a5fa;
+            box-shadow: 0 2px 10px rgba(37, 99, 235, 0.4);
+        }
+        .tab-btn.add-new {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: rgba(16, 185, 129, 0.5);
+            color: #6ee7b7;
+        }
+        /* Info Card */
+        #info-box {
+            position: fixed;
+            top: 105px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(8px);
+            padding: 8px 14px;
+            border-radius: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            font-size: 12.5px;
+            color: #e2e8f0;
+            text-align: center;
+            z-index: 10;
+            width: 90%;
+            max-width: 420px;
+            transition: opacity 0.3s ease;
+        }
+        #info-box.hidden { opacity: 0; pointer-events: none; }
+
+        /* Legend */
+        #legend {
+            position: fixed;
+            bottom: 78px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(8px);
+            padding: 7px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            font-size: 12px;
+            z-index: 10;
+            width: max-content;
+            max-width: 94%;
+            transition: opacity 0.3s ease;
+        }
+        #legend.hidden { opacity: 0; pointer-events: none; }
+        .leg-item { display: flex; align-items: center; gap: 5px; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+        /* Bottom Controls */
+        #controls {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+            transition: opacity 0.3s ease;
+        }
+        #controls.hidden { opacity: 0; pointer-events: none; }
+        .ctrl-btn {
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            border-radius: 20px;
+            background: #2563eb;
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .ctrl-btn.secondary {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        #show-ui-btn {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 20px;
+            background: rgba(15, 23, 42, 0.7);
+            color: #94a3b8;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            z-index: 30;
+            display: none;
+            cursor: pointer;
+        }
+
+        /* Modal for adding new custom model */
+        #add-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 20px;
+        }
+        .modal-card {
+            background: #1e293b;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            border-radius: 18px;
+            padding: 20px;
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .modal-card h3 { font-size: 16px; color: #38bdf8; }
+        .modal-card p { font-size: 12.5px; color: #cbd5e1; line-height: 1.5; }
+        .modal-card input, .modal-card textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 13px;
+            touch-action: auto;
+            user-select: text;
+        }
+        .modal-card textarea { height: 90px; font-family: monospace; }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 4px;
+        }
+        #custom-iframe {
+            position: fixed;
+            top: 98px;
+            left: 0;
+            width: 100vw;
+            height: calc(100vh - 98px);
+            border: none;
+            display: none;
+            z-index: 15;
+            background: #090d16;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-bar">
+        <div class="title-row">
+            <span class="app-title">🧪 3D Chemistry App</span>
+            <span class="formula-badge" id="formula-badge">cis-[Pt(NH₃)₂Cl₂]</span>
+        </div>
+        <div id="tabs"></div>
+    </div>
+
+    <div id="info-box">সমতলীয় বর্গাকার (Square Planar) • একই পাশে দুটি Cl (৯০° কোণ)</div>
+    <div id="legend"></div>
+
+    <div id="controls">
+        <button class="ctrl-btn" id="playBtn">Pause</button>
+        <button class="ctrl-btn secondary" id="planeBtn">তল: ON</button>
+        <button class="ctrl-btn secondary" id="resetBtn">Reset</button>
+        <button class="ctrl-btn secondary" id="hideBtn">Hide UI</button>
+    </div>
+
+    <button id="show-ui-btn" onclick="toggleUI(true)">Show UI</button>
+
+    <canvas id="canvas"></canvas>
+    <iframe id="custom-iframe"></iframe>
+
+    <!-- Add New Model Modal -->
+    <div id="add-modal">
+        <div class="modal-card">
+            <h3>+ নতুন 3D মডেল যোগ করুন</h3>
+            <p>ভবিষ্যতে নতুন কোনো যৌগের কোড বা JSON ডেটা পেলে এখানে নাম দিয়ে সেভ করলে তা আপনার অ্যাপে স্থায়ীভাবে যুক্ত হয়ে যাবে।</p>
+            <input type="text" id="new-mol-name" placeholder="যৌগের নাম লিখুন (যেমন: Benzene)">
+            <input type="text" id="new-mol-formula" placeholder="সংকেত লিখুন (যেমন: C₆H₆)">
+            <textarea id="new-mol-code" placeholder="এখানে নতুন মডেলের HTML কোড পেস্ট করুন..."></textarea>
+            <div class="modal-actions">
+                <button class="ctrl-btn secondary" onclick="closeModal()">বাতিল</button>
+                <button class="ctrl-btn" onclick="saveNewMolecule()">সেভ করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const customIframe = document.getElementById('custom-iframe');
+        let width, height;
+
+        function resize() {
+            const dpr = window.devicePixelRatio || 1;
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let currentMol = 'cis';
+        let rotX = 0.45;
+        let rotY = 0.55;
+        let zoom = 1.0;
+        let isRotating = true;
+        let showGuide = true;
+
+        const builtInMolecules = {
+            cis: {
+                name: 'Cisplatin',
+                formula: 'cis-[Pt(NH₃)₂Cl₂]',
+                info: 'সমতলীয় বর্গাকার (Square Planar) • একই পাশে দুটি Cl (৯০° কোণ)',
+                legend: [
+                    { color: '#94a3b8', label: 'Pt (প্ল্যাটিনাম)' },
+                    { color: '#22c55e', label: 'Cl (ক্লোরিন)' },
+                    { color: '#3b82f6', label: 'N (নাইট্রোজেন)' },
+                    { color: '#e2e8f0', label: 'H (হাইড্রোজেন)' }
+                ],
+                guideType: 'square',
+                atoms: [
+                    { id: 'pt', sym: 'Pt', x: 0, y: 0, z: 0, r: 28, c1: '#cbd5e1', c2: '#475569' },
+                    { id: 'cl1', sym: 'Cl', x: -115, y: 0, z: 0, r: 22, c1: '#86efac', c2: '#15803d' },
+                    { id: 'cl2', sym: 'Cl', x: 0, y: 0, z: -115, r: 22, c1: '#86efac', c2: '#15803d' },
+                    { id: 'n1', sym: 'N', x: 110, y: 0, z: 0, r: 19, c1: '#93c5fd', c2: '#1d4ed8' },
+                    { id: 'n2', sym: 'N', x: 0, y: 0, z: 110, r: 19, c1: '#93c5fd', c2: '#1d4ed8' },
+                    { id: 'h1', sym: 'H', x: 145, y: -32, z: 0, r: 11, c1: '#ffffff', c2: '#94a3b8' },
+                    { id: 'h2', sym: 'H', x: 145, y: 18, z: -28, r: 11, c1: '#ffffff', c2: '#94a3b8' },
+                    { id: 'h3', sym: 'H', x: 145, y: 18, z: 28, r: 11, c1: '#ffffff', c2: '#94a3b8' },
+                    { id: 'h4', sym: 'H', x: 0, y: -32, z: 145, r: 11, c1: '#ffffff', c2: '#94a3b8' },
+                    { id: 'h5', sym: 'H', x: -28, y: 18, z: 145, r: 11, c1: '#ffffff', c2: '#94a3b8' },
+                    { id: 'h6', sym: 'H', x: 28, y: 18, z: 145, r: 11, c1: '#ffffff', c2: '#94a3b8' }
+                ],
+                bonds: [
+                    ['pt', 'cl1'], ['pt', 'cl2'], ['pt', 'n1'], ['pt', 'n2'],
+                    ['n1', 'h1'], ['n1', 'h2'], ['n1', 'h3'],
+                    ['n2', 'h4'], ['n2', 'h5'], ['n2', 'h6']
+                ]
+            },
+            trans: {
+                name: 'Transplatin',
+                formula: 'trans-[Pt(NH₃)₂Cl₂]',
+                info: 'সমতলীয় বর্গাকার (Square Planar) • বিপরীত দিকে দুটি Cl (১৮০° কোণ)',
+                legend: [
+                    { color: '#94a3b8', label: 'Pt (প্ল্যাটিনাম)' },
+                    { color: '#22c55e', label: 'Cl (ক্লোরিন)' },
+                    { color: '#3b82f6', label: 'N (নাইট্রোজেন)' },
+                    { color: '#e2e8f0', label: 'H (হাইড্রোজেন)' }
+                ],
+                guideType: 'square',
+                atoms: [
+                    { id: 'pt', sym: 'Pt', x: 0, y: 0, z: 0, r: 28, c1: '#cbd5e1', c2: '#475569' },
+                    { id: 'cl1', sym: 'Cl', x: -115, y: 0, z: 0, r: 22, c1: '#86efac', c2: '#15803d' },
+                    { id: 'cl2', sym: 'Cl', x: 115, y: 0, z: 0, r: 22, c1: '#86efac', c2: '#15803d' },
+                    { id: 'n1', sym: 'N', x: 0, y: 0, z: -110, r: 19, c1: '#93c5fd', c2: '#1d4ed8' },
+                    { id: 'n2', sym: 'N', x: 0, y: 0, z: 110, r: 19, c1: '#93c5fd', c2: '#1d4ed8' },
+                    { id: 'h1', sym: 'H', x: 0, y: -32, z: -145, r: 11, c1: '#ffffff', c2: '#94a3b8' },
+                    { id: 'h2', sym: 'H', x: -28, y: 18, z: -145, r: 11, c1: '#ffffff', c2: '#94a3b8' },
+                    { id: 'h3', sym: 'H', x: 28, y: 18, z: -145, r: 11, c1: '#ffffff', c2: '#94a3b8' },
+                    { id: 'h4', sym: 'H', x: 0, y: -32, z: 145, r: 11, c1: '#ffffff', c2: '#94a3b8' },
+                    { id: 'h5', sym: 'H', x: -28, y: 18, z: 145, r: 11, c1: '#ffffff', c2: '#94a3b8' },
+                    { id: 'h6', sym: 'H', x: 28, y: 18, z: 145, r: 11, c1: '#ffffff', c2: '#94a3b8' }
+                ],
+                bonds: [
+                    ['pt', 'cl1'], ['pt', 'cl2'], ['pt', 'n1'], ['pt', 'n2'],
+                    ['n1', 'h1'], ['n1', 'h2'], ['n1', 'h3'],
+                    ['n2', 'h4'], ['n2', 'h5'], ['n2', 'h6']
+                ]
+            },
+            tetra: {
+                name: 'Tetrahedral',
+                formula: '[Zn(NH₃)₂Cl₂]',
+                info: 'চতুস্তলকীয় (Tetrahedral) • সব বন্ধন কোণ সমান (১০৯.৫°)',
+                legend: [
+                    { color: '#a855f7', label: 'Zn (জিংক)' },
+                    { color: '#22c55e', label: 'Cl (ক্লোরিন)' },
+                    { color: '#3b82f6', label: 'N (নাইট্রোজেন)' },
+                    { color: '#e2e8f0', label: 'H (হাইড্রোজেন)' }
+                ],
+                guideType: 'tetra',
+                atoms: [
+                    { id: 'zn', sym: 'Zn', x: 0, y: 0, z: 0, r: 28, c1: '#d8b4fe', c2: '#6b21a8' },
+                    { id: 'cl1', sym: 'Cl', x: 0, y: -115, z: 0, r: 22, c1: '#86efac', c2: '#15803d' },
+                    { id: 'cl2', sym: 'Cl', x: 108, y: 38, z: 0, r: 22, c1: '#86efac', c2: '#15803d' },
+                    { id: 'n1', sym: 'N', x: -54, y: 38, z: 94, r: 19, c1: '#93c5fd', c2: '#1d4ed8' },
+                    { id: 'n2', sym: 'N', x: -54, y: 38, z: -94, r: 19, c1: '#93c5fd', c2: '#1d4ed8' },
+                    { id: 'h1', sym: 'H', x: -72, y: 12, z: 125, r: 11, c1: '#ffffff', c2: '#94a3b8' },
+                    { id: 'h2', sym: 'H', x: -85, y: 65, z: 92, r: 11, c1: '#ffffff', c2: '#94a3b8' },
+                    { id: 'h3', sym: 'H', x: -35, y: 62, z: 125, r: 11, c1: '#ffffff', c2: '#94a3b8' },
+                    { id: 'h4', sym: 'H', x: -72, y: 12, z: -125, r: 11, c1: '#ffffff', c2: '#94a3b8' },
+                    { id: 'h5', sym: 'H', x: -85, y: 65, z: -92, r: 11, c1: '#ffffff', c2: '#94a3b8' },
+                    { id: 'h6', sym: 'H', x: -35, y: 62, z: -125, r: 11, c1: '#ffffff', c2: '#94a3b8' }
+                ],
+                bonds: [
+                    ['zn', 'cl1'], ['zn', 'cl2'], ['zn', 'n1'], ['zn', 'n2'],
+                    ['n1', 'h1'], ['n1', 'h2'], ['n1', 'h3'],
+                    ['n2', 'h4'], ['n2', 'h5'], ['n2', 'h6']
+                ]
+            }
+        };
+
+        let customMolecules = {};
+        try {
+            const saved = localStorage.getItem('chem3d_custom_models');
+            if (saved) customMolecules = JSON.parse(saved);
+        } catch (e) {}
+
+        function renderTabs() {
+            const tabsDiv = document.getElementById('tabs');
+            tabsDiv.innerHTML = '';
+
+            // Built-in
+            Object.keys(builtInMolecules).forEach(key => {
+                const btn = document.createElement('button');
+                btn.className = 'tab-btn' + (currentMol === key ? ' active' : '');
+                btn.textContent = builtInMolecules[key].name;
+                btn.onclick = () => selectMolecule(key);
+                tabsDiv.appendChild(btn);
+            });
+
+            // Custom saved models
+            Object.keys(customMolecules).forEach(key => {
+                const btn = document.createElement('button');
+                btn.className = 'tab-btn' + (currentMol === key ? ' active' : '');
+                btn.textContent = customMolecules[key].name;
+                btn.onclick = () => selectMolecule(key);
+                tabsDiv.appendChild(btn);
+            });
+
+            // Add New Button
+            const addBtn = document.createElement('button');
+            addBtn.className = 'tab-btn add-new';
+            addBtn.textContent = '+ নতুন যোগ করুন';
+            addBtn.onclick = openModal;
+            tabsDiv.appendChild(addBtn);
+        }
+
+        function selectMolecule(key) {
+            currentMol = key;
+            renderTabs();
+
+            if (builtInMolecules[key]) {
+                customIframe.style.display = 'none';
+                canvas.style.display = 'block';
+                document.getElementById('info-box').style.display = 'block';
+                document.getElementById('legend').style.display = 'flex';
+                document.getElementById('controls').style.display = 'flex';
+
+                const data = builtInMolecules[key];
+                document.getElementById('formula-badge').textContent = data.formula;
+                document.getElementById('info-box').textContent = data.info;
+
+                const legDiv = document.getElementById('legend');
+                legDiv.innerHTML = data.legend.map(item =>
+                    `<div class="leg-item"><span class="dot" style="background:${item.color}"></span>${item.label}</div>`
+                ).join('');
+
+                document.getElementById('planeBtn').textContent = (key === 'tetra' ? 'খাঁচা: ' : 'তল: ') + (showGuide ? 'ON' : 'OFF');
+            } else if (customMolecules[key]) {
+                const cData = customMolecules[key];
+                document.getElementById('formula-badge').textContent = cData.formula || cData.name;
+                canvas.style.display = 'none';
+                document.getElementById('info-box').style.display = 'none';
+                document.getElementById('legend').style.display = 'none';
+                document.getElementById('controls').style.display = 'none';
+
+                customIframe.style.display = 'block';
+                customIframe.srcdoc = cData.code;
+            }
+        }
+
+        function openModal() {
+            document.getElementById('add-modal').style.display = 'flex';
+        }
+        function closeModal() {
+            document.getElementById('add-modal').style.display = 'none';
+        }
+        function saveNewMolecule() {
+            const name = document.getElementById('new-mol-name').value.trim();
+            const formula = document.getElementById('new-mol-formula').value.trim();
+            const code = document.getElementById('new-mol-code').value.trim();
+
+            if (!name || !code) {
+                alert('অনুগ্রহ করে যৌগের নাম এবং HTML কোড দিন।');
+                return;
+            }
+            const id = 'custom_' + Date.now();
+            customMolecules[id] = { name, formula: formula || name, code };
+            try {
+                localStorage.setItem('chem3d_custom_models', JSON.stringify(customMolecules));
+            } catch (e) {}
+
+            document.getElementById('new-mol-name').value = '';
+            document.getElementById('new-mol-formula').value = '';
+            document.getElementById('new-mol-code').value = '';
+            closeModal();
+            selectMolecule(id);
+        }
+
+        selectMolecule('cis');
+
+        // Controls
+        document.getElementById('playBtn').onclick = function() {
+            isRotating = !isRotating;
+            this.textContent = isRotating ? 'Pause' : 'Play';
+        };
+        document.getElementById('planeBtn').onclick = function() {
+            showGuide = !showGuide;
+            this.textContent = (currentMol === 'tetra' ? 'খাঁচা: ' : 'তল: ') + (showGuide ? 'ON' : 'OFF');
+        };
+        document.getElementById('resetBtn').onclick = function() {
+            rotX = 0.45;
+            rotY = 0.55;
+            zoom = 1.0;
+        };
+        document.getElementById('hideBtn').onclick = function() {
+            toggleUI(false);
+        };
+
+        function toggleUI(show) {
+            const appBar = document.getElementById('app-bar');
+            const infoBox = document.getElementById('info-box');
+            const legend = document.getElementById('legend');
+            const controls = document.getElementById('controls');
+            const showBtn = document.getElementById('show-ui-btn');
+
+            if (show) {
+                appBar.classList.remove('hidden');
+                if (builtInMolecules[currentMol]) {
+                    infoBox.classList.remove('hidden');
+                    legend.classList.remove('hidden');
+                    controls.classList.remove('hidden');
+                }
+                showBtn.style.display = 'none';
+            } else {
+                appBar.classList.add('hidden');
+                infoBox.classList.add('hidden');
+                legend.classList.add('hidden');
+                controls.classList.add('hidden');
+                showBtn.style.display = 'block';
+            }
+        }
+
+        // Touch & Mouse Rotation + Pinch Zoom
+        let isDragging = false;
+        let prevX = 0, prevY = 0;
+        let initialPinchDist = null;
+        let initialZoom = 1.0;
+
+        canvas.addEventListener('pointerdown', e => {
+            isDragging = true;
+            prevX = e.clientX;
+            prevY = e.clientY;
+        });
+
+        window.addEventListener('pointermove', e => {
+            if (!isDragging || initialPinchDist !== null) return;
+            const dx = e.clientX - prevX;
+            const dy = e.clientY - prevY;
+            rotY += dx * 0.008;
+            rotX += dy * 0.008;
+            prevX = e.clientX;
+            prevY = e.clientY;
+        });
+
+        window.addEventListener('pointerup', () => {
+            isDragging = false;
+        });
+
+        canvas.addEventListener('touchstart', e => {
+            if (e.touches.length === 2) {
+                const dx = e.touches[0].clientX - e.touches[1].clientX;
+                const dy = e.touches[0].clientY - e.touches[1].clientY;
+                initialPinchDist = Math.hypot(dx, dy);
+                initialZoom = zoom;
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchmove', e => {
+            if (e.touches.length === 2 && initialPinchDist) {
+                const dx = e.touches[0].clientX - e.touches[1].clientX;
+                const dy = e.touches[0].clientY - e.touches[1].clientY;
+                const dist = Math.hypot(dx, dy);
+                zoom = Math.min(Math.max(initialZoom * (dist / initialPinchDist), 0.5), 2.5);
+            }
+        }, { passive: true });
+
+        canvas.addEventListener('touchend', () => {
+            initialPinchDist = null;
+        });
+
+        canvas.addEventListener('wheel', e => {
+            zoom = Math.min(Math.max(zoom - e.deltaY * 0.001, 0.5), 2.5);
+        }, { passive: true });
+
+        function project(x, y, z) {
+            const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+            let x1 = x * cosY - z * sinY;
+            let z1 = z * cosY + x * sinY;
+
+            const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+            let y2 = y * cosX - z1 * sinX;
+            let z2 = z1 * cosX + y * sinX;
+
+            const fov = 550;
+            const scale = (fov / (fov + z2)) * zoom * (Math.min(width, height) / 420);
+            return {
+                x: width / 2 + x1 * scale,
+                y: height / 2 + y2 * scale + 15,
+                z: z2,
+                scale: scale
+            };
+        }
+
+        function drawCylinderBond(p1, p2) {
+            const dx = p2.x - p1.x;
+            const dy = p2.y - p1.y;
+            const len = Math.hypot(dx, dy);
+            if (len < 1) return;
+
+            const angle = Math.atan2(dy, dx);
+            const thickness = Math.max(3, 5.5 * ((p1.scale + p2.scale) * 0.5));
+
+            ctx.save();
+            ctx.translate(p1.x, p1.y);
+            ctx.rotate(angle);
+
+            const grad = ctx.createLinearGradient(0, -thickness, 0, thickness);
+            grad.addColorStop(0, '#475569');
+            grad.addColorStop(0.4, '#cbd5e1');
+            grad.addColorStop(1, '#1e293b');
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect(0, -thickness / 2, len, thickness, thickness / 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawAtom(atom, proj) {
+            const r = atom.r * proj.scale;
+            if (r < 1) return;
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+            ctx.shadowBlur = 12 * proj.scale;
+            ctx.shadowOffsetX = 4 * proj.scale;
+            ctx.shadowOffsetY = 6 * proj.scale;
+
+            const grad = ctx.createRadialGradient(
+                proj.x - r * 0.32, proj.y - r * 0.32, r * 0.1,
+                proj.x, proj.y, r
+            );
+            grad.addColorStop(0, atom.c1);
+            grad.addColorStop(1, atom.c2);
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(proj.x, proj.y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(proj.x - r * 0.3, proj.y - r * 0.32, r * 0.25, r * 0.14, -Math.PI / 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            ctx.fillStyle = atom.sym === 'H' ? '#0f172a' : '#ffffff';
+            ctx.font = `bold ${Math.max(10, Math.round(r * 0.72))}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            if (atom.sym !== 'H') {
+                ctx.shadowColor = 'rgba(0,0,0,0.6)';
+                ctx.shadowBlur = 4;
+            }
+            ctx.fillText(atom.sym, proj.x, proj.y + 1);
+            ctx.restore();
+        }
+
+        function animate() {
+            if (builtInMolecules[currentMol]) {
+                ctx.clearRect(0, 0, width, height);
+
+                if (isRotating && !isDragging) {
+                    rotY += 0.008;
+                }
+
+                const mol = builtInMolecules[currentMol];
+                const projectedMap = {};
+                const renderList = [];
+
+                mol.atoms.forEach(a => {
+                    const p = project(a.x, a.y, a.z);
+                    projectedMap[a.id] = p;
+                    renderList.push({ type: 'atom', atom: a, proj: p, z: p.z });
+                });
+
+                if (showGuide) {
+                    if (mol.guideType === 'square') {
+                        const corners = [
+                            project(-135, 0, -135),
+                            project(135, 0, -135),
+                            project(135, 0, 135),
+                            project(-135, 0, 135)
+                        ];
+                        ctx.save();
+                        ctx.fillStyle = 'rgba(56, 189, 248, 0.09)';
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath();
+                        ctx.moveTo(corners[0].x, corners[0].y);
+                        corners.slice(1).forEach(c => ctx.lineTo(c.x, c.y));
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.restore();
+                    } else if (mol.guideType === 'tetra') {
+                        const verts = [
+                            projectedMap['cl1'],
+                            projectedMap['cl2'],
+                            projectedMap['n1'],
+                            projectedMap['n2']
+                        ];
+                        const edges = [[0,1], [0,2], [0,3], [1,2], [1,3], [2,3]];
+                        ctx.save();
+                        ctx.strokeStyle = 'rgba(192, 132, 252, 0.32)';
+                        ctx.setLineDash([5, 5]);
+                        ctx.lineWidth = 1.5;
+                        edges.forEach(([i, j]) => {
+                            ctx.beginPath();
+                            ctx.moveTo(verts[i].x, verts[i].y);
+                            ctx.lineTo(verts[j].x, verts[j].y);
+                            ctx.stroke();
+                        });
+                        ctx.restore();
+                    }
+                }
+
+                mol.bonds.forEach(([id1, id2]) => {
+                    const p1 = projectedMap[id1];
+                    const p2 = projectedMap[id2];
+                    renderList.push({
+                        type: 'bond',
+                        p1: p1,
+                        p2: p2,
+                        z: (p1.z + p2.z) / 2
+                    });
+                });
+
+                renderList.sort((a, b) => b.z - a.z);
+
+                renderList.forEach(item => {
+                    if (item.type === 'bond') {
+                        drawCylinderBond(item.p1, item.p2);
+                    } else {
+                        drawAtom(item.atom, item.proj);
+                    }
+                });
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>

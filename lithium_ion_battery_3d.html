@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Lithium-Ion Battery (Rocking Chair Cell) — Ultra-Sharp Retina</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  body {
+    background: #020617;
+    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  header {
+    padding: 12px 18px;
+    background: #0f172a;
+    border-bottom: 1px solid #1e293b;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    z-index: 20;
+  }
+  .title-group h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #38bdf8;
+  }
+  .title-group p {
+    font-size: 0.82rem;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+  .controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  button {
+    background: #1e293b;
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  button:hover {
+    background: #334155;
+    border-color: #38bdf8;
+  }
+  button.active {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #38bdf8;
+  }
+  button.mode-discharge {
+    background: #15803d;
+    border-color: #4ade80;
+    color: #ffffff;
+  }
+  button.mode-charge {
+    background: #b45309;
+    border-color: #fbbf24;
+    color: #ffffff;
+  }
+  .control-box {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #1e293b;
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    font-size: 0.8rem;
+    color: #cbd5e1;
+  }
+  input[type="range"] {
+    width: 80px;
+    accent-color: #38bdf8;
+    cursor: pointer;
+  }
+
+  #canvas-container {
+    width: 100%;
+    height: 510px;
+    min-height: 460px;
+    background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+    position: relative;
+    cursor: grab;
+    border-bottom: 2px solid #1e293b;
+    overflow: hidden;
+    touch-action: none;
+  }
+  #canvas-container:active {
+    cursor: grabbing;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Information Section Below Canvas */
+  .info-section {
+    max-width: 1150px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 22px 16px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .section-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-bottom: 12px;
+    padding-left: 10px;
+    border-left: 4px solid #38bdf8;
+  }
+  .legend-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .legend-card {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+  .legend-card h4 {
+    font-size: 0.9rem;
+    color: #f1f5f9;
+    margin-bottom: 3px;
+  }
+  .legend-card p {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    line-height: 1.4;
+  }
+  .reactions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 14px;
+  }
+  .rx-card {
+    background: #0f172a;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 15px 16px;
+  }
+  .rx-card.anode { border-top: 3px solid #94a3b8; }
+  .rx-card.cathode { border-top: 3px solid #38bdf8; }
+  .rx-card.overall { border-top: 3px solid #4ade80; }
+  .rx-card h4 {
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .rx-card.anode h4 { color: #cbd5e1; }
+  .rx-card.cathode h4 { color: #38bdf8; }
+  .rx-card.overall h4 { color: #4ade80; }
+  .rx-eq {
+    background: #020617;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 8px;
+    border: 1px solid #1e293b;
+  }
+  .rx-desc {
+    font-size: 0.83rem;
+    color: #cbd5e1;
+    line-height: 1.45;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-group">
+    <h1>লিথিয়াম-আয়ন ব্যাটারি (Lithium-Ion Battery) — Ultra-Sharp 3D</h1>
+    <p>✨ ভেক্টর Retina 3D: যতই জুম করো ফাটবে না • ডিসচার্জিং ও চার্জিং অবস্থা বদলে দোলনার মতো Li⁺ চলাচল দেখো</p>
+  </div>
+  <div class="controls">
+    <button id="btn-mode" class="mode-discharge">🔋 অবস্থা: ডিসচার্জিং (Galvanic Cell)</button>
+    <button id="btn-play" class="active">⏸ বিরতি</button>
+    <button id="btn-rotate" class="active">🔄 অটো-রোটেট</button>
+    <div class="control-box">
+      <button id="btn-zoom-out" style="padding:2px 8px;">−</button>
+      <label for="zoom-slider">জুম:</label>
+      <input type="range" id="zoom-slider" min="0.5" max="3.5" step="0.05" value="1">
+      <button id="btn-zoom-in" style="padding:2px 8px;">+</button>
+    </div>
+    <div class="control-box">
+      <label for="speed-slider">গতি:</label>
+      <input type="range" id="speed-slider" min="0.3" max="2.5" step="0.1" value="1">
+    </div>
+    <button id="btn-reset">🎯 রিসেট</button>
+  </div>
+</header>
+
+<div id="canvas-container">
+  <canvas id="scene"></canvas>
+</div>
+
+<div class="info-section">
+  <div>
+    <h2 class="section-title">লিথিয়াম-আয়ন ব্যাটারির অংশ ও কণাসমূহ (Components & Ions)</h2>
+    <div class="legend-grid">
+      <div class="legend-card">
+        <span class="dot" style="background:#64748b; box-shadow:0 0 8px #94a3b8;"></span>
+        <div>
+          <h4>অ্যানোড (-): স্তরযুক্ত গ্রাফাইট (LiC₆ / C₆)</h4>
+          <p>কার্বনের স্তরযুক্ত গঠন (Intercalation Layers), যার ফাঁকে চার্জ করার সময় Li⁺ আয়ন জমা থাকে।</p>
+        </div>
+      </div>
+      <div class="legend-card">
+        <span class="dot" style="background:#0284c7; box-shadow:0 0 8px #38bdf8;"></span>
+        <div>
+          <h4>ক্যাথোড (+): লিথিয়াম কোবাল্ট অক্সাইড (LiCoO₂)</h4>
+          <p>ধাতব অক্সাইডের স্তর। ডিসচার্জ হলে Li⁺ আয়ন এখানে ফিরে এসে স্থিতিশীল LiCoO₂ গঠন করে।</p>
+        </div>
+      </div>
+      <div class="legend-card">
+        <span class="dot" style="background:#34d399; box-shadow:0 0 8px #34d399;"></span>
+        <div>
+          <h4>লিথিয়াম ক্যাটায়ন (Li⁺ আয়ন)</h4>
+          <p>ভেতরের তরল ইলেকট্রোলাইট ও সেপারেটরের ক্ষুদ্র ছিদ্র দিয়ে একবার গ্রাফাইট, একবার LiCoO₂-এ যায়।</p>
+        </div>
+      </div>
+      <div class="legend-card">
+        <span class="dot" style="background:#facc15; box-shadow:0 0 8px #facc15;"></span>
+        <div>
+          <h4>ইলেকট্রন (e⁻ প্রবাহ)</h4>
+          <p>সেপারেটর দিয়ে যেতে পারে না; তাই বাধ্য হয়ে ওপরের ধাতব তার দিয়ে ঘুরে গিয়ে বিদ্যুৎ দেয়।</p>
+        </div>
+      </div>
+      <div class="legend-card">
+        <span class="dot" style="background:#fbbf24; box-shadow:0 0 8px #fbbf24;"></span>
+        <div>
+          <h4>সেপারেটর ও জৈব ইলেকট্রোলাইট (LiPF₆)</h4>
+          <p>সেপারেটর পাত দুটিকে শর্ট সার্কিট থেকে বাঁচায় এবং ছিদ্র দিয়ে শুধু Li⁺ আয়ন পার হতে দেয়।</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <h2 class="section-title" id="rx-section-heading">বর্তমান অবস্থা: ডিসচার্জিং বিক্রিয়াসমূহ (Galvanic Cell Mode)</h2>
+    <div class="reactions-grid">
+      <div class="rx-card anode">
+        <h4 id="rx1-title">১. অ্যানোডে জারণ (Anode — গ্রাফাইট স্তর)</h4>
+        <div class="rx-eq" id="rx1-eq">LiC₆(s) → C₆(s) + Li⁺ + e⁻</div>
+        <p class="rx-desc" id="rx1-desc">লিথিয়েটেড গ্রাফাইট ভেঙে Li⁺ আয়ন ইলেকট্রোলাইট দিয়ে ক্যাথোডে যায় এবং মুক্ত ইলেকট্রন ওপরের তার দিয়ে মোবাইল চালায়।</p>
+      </div>
+      <div class="rx-card cathode">
+        <h4 id="rx2-title">২. ক্যাথোডে বিজারণ (Cathode — LiCoO₂ স্তর)</h4>
+        <div class="rx-eq" id="rx2-eq">CoO₂(s) + Li⁺ + e⁻ → LiCoO₂(s)</div>
+        <p class="rx-desc" id="rx2-desc">ভেতর দিয়ে আসা Li⁺ আয়ন ও তার ঘুরে আসা ইলেকট্রন ক্যাথোডে যুক্ত হয়ে আবার স্থিতিশীল LiCoO₂ তৈরি করে।</p>
+      </div>
+      <div class="rx-card overall">
+        <h4 id="rx3-title">৩. সামগ্রিক কোষ বিক্রিয়া (Rocking Chair Mechanism)</h4>
+        <div class="rx-eq" id="rx3-eq">LiC₆(s) + CoO₂(s) ⇌ C₆(s) + LiCoO₂(s)</div>
+        <p class="rx-desc" id="rx3-desc">ডিসচার্জিং-এ বিক্রিয়া ডানদিকে যায় (বিদ্যুৎ দেয়); আর চার্জিং-এ বামদিকে ফিরে আসে (শক্তি সঞ্চয় করে)।</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const container = document.getElementById('canvas-container');
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+
+  let width = 800;
+  let height = 510;
+  let dpr = Math.max(window.devicePixelRatio || 1, 2);
+
+  function ensureSize() {
+    dpr = Math.max(window.devicePixelRatio || 1, 2);
+    const rect = container.getBoundingClientRect();
+    const cssW = Math.max(Math.floor(rect.width), window.innerWidth || 360, 320);
+    const cssH = Math.max(Math.floor(rect.height), 480);
+    const bufW = Math.floor(cssW * dpr);
+    const bufH = Math.floor(cssH * dpr);
+
+    if (canvas.width !== bufW || canvas.height !== bufH) {
+      width = cssW;
+      height = cssH;
+      canvas.width = bufW;
+      canvas.height = bufH;
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+  }
+
+  window.addEventListener('resize', ensureSize);
+  window.addEventListener('load', ensureSize);
+  ensureSize();
+
+  // Camera & State
+  let rotX = 0.24;
+  let rotY = -0.35;
+  let rotDir = 1;
+  let zoom = 1.0;
+  let panX = 0;
+  let panY = 0;
+
+  let isDragging = false;
+  let isPanning = false;
+  let lastMouseX = 0;
+  let lastMouseY = 0;
+  let initialPinchDist = 0;
+  let initialZoom = 1.0;
+
+  let isPlaying = true;
+  let autoRotate = true;
+  let isCharging = false; // false = Discharging (Galvanic), true = Charging (Electrolytic)
+  let simSpeed = 1.0;
+  let chargeLevel = 0.65; // 0.1 to 0.95 (shows how many Li+ are stored in Graphite vs Cathode)
+
+  // UI Elements
+  const btnMode = document.getElementById('btn-mode');
+  const rxHeading = document.getElementById('rx-section-heading');
+  const rx1Title = document.getElementById('rx1-title');
+  const rx1Eq = document.getElementById('rx1-eq');
+  const rx1Desc = document.getElementById('rx1-desc');
+  const rx2Title = document.getElementById('rx2-title');
+  const rx2Eq = document.getElementById('rx2-eq');
+  const rx2Desc = document.getElementById('rx2-desc');
+  const rx3Title = document.getElementById('rx3-title');
+  const rx3Eq = document.getElementById('rx3-eq');
+  const rx3Desc = document.getElementById('rx3-desc');
+
+  function updateModeText() {
+    if (!isCharging) {
+      btnMode.textContent = "🔋 অবস্থা: ডিসচার্জিং (Galvanic Cell)";
+      btnMode.className = "mode-discharge";
+      rxHeading.textContent = "বর্তমান অবস্থা: ডিসচার্জিং বিক্রিয়াসমূহ (Galvanic Cell Mode — মোবাইল চলছে)";
+      rx1Title.textContent = "১. অ্যানোডে জারণ (Anode — গ্রাফাইট স্তর)";
+      rx1Eq.textContent = "LiC₆(s) → C₆(s) + Li⁺ + e⁻";
+      rx1Desc.textContent = "গ্রাফাইটের স্তর থেকে Li⁺ আয়ন বেরিয়ে সেপারেটর পেরিয়ে ক্যাথোডে যায় এবং ইলেকট্রন বাইরের তার দিয়ে প্রবাহিত হয়।";
+      rx2Title.textContent = "২. ক্যাথোডে বিজারণ (Cathode — LiCoO₂ স্তর)";
+      rx2Eq.textContent = "CoO₂(s) + Li⁺ + e⁻ → LiCoO₂(s)";
+      rx2Desc.textContent = "ভেতর দিয়ে আসা Li⁺ আয়ন ও তার ঘুরে আসা ইলেকট্রন ক্যাথোডে মিলিত হয়ে স্থিতিশীল LiCoO₂ গঠন করে।";
+      rx3Title.textContent = "৩. সামগ্রিক ডিসচার্জিং বিক্রিয়া (Overall)";
+      rx3Eq.textContent = "LiC₆(s) + CoO₂(s) → C₆(s) + LiCoO₂(s) + বিদ্যুৎ";
+      rx3Desc.textContent = "স্বতঃস্ফূর্ত বিক্রিয়ায় রাসায়নিক শক্তি তড়িৎ শক্তিতে রূপান্তরিত হয়।";
+    } else {
+      btnMode.textContent = "⚡ অবস্থা: চার্জিং (Electrolytic Cell)";
+      btnMode.className = "mode-charge";
+      rxHeading.textContent = "বর্তমান অবস্থা: চার্জিং বিক্রিয়াসমূহ (Electrolytic Cell Mode — চার্জ হচ্ছে)";
+      rx1Title.textContent = "১. গ্রাফাইটে বিজারণ (Intercalation)";
+      rx1Eq.textContent = "C₆(s) + Li⁺ + e⁻ → LiC₆(s)";
+      rx1Desc.textContent = "চার্জার থেকে আসা ইলেকট্রনের আকর্ষণে Li⁺ আয়ন গ্রাফাইটের কার্বন স্তরের ভেতরে ঢুকে LiC₆ রূপে জমা হয়।";
+      rx2Title.textContent = "২. কোবাল্ট অক্সাইডে জারণ (De-intercalation)";
+      rx2Eq.textContent = "LiCoO₂(s) → CoO₂(s) + Li⁺ + e⁻";
+      rx2Desc.textContent = "বাইরের চার্জারের ভোল্টেজের চাপে LiCoO₂ ভেঙে গিয়ে Li⁺ আয়ন ও ইলেকট্রন মুক্ত করে।";
+      rx3Title.textContent = "৩. সামগ্রিক চার্জিং বিক্রিয়া (Overall Reverse)";
+      rx3Eq.textContent = "C₆(s) + LiCoO₂(s) + বিদ্যুৎ → LiC₆(s) + CoO₂(s)";
+      rx3Desc.textContent = "বাইরের তড়িৎ শক্তি খরচ করে Li⁺ আয়নগুলোকে আবার গ্রাফাইটের স্তরে সঞ্চয় করা হয়।";
+    }
+  }
+
+  btnMode.addEventListener('click', () => {
+    isCharging = !isCharging;
+    updateModeText();
+  });
+
+  const btnPlay = document.getElementById('btn-play');
+  btnPlay.addEventListener('click', () => {
+    isPlaying = !isPlaying;
+    btnPlay.textContent = isPlaying ? '⏸ বিরতি' : '▶ চালু';
+    btnPlay.classList.toggle('active', isPlaying);
+  });
+
+  const btnRotate = document.getElementById('btn-rotate');
+  btnRotate.addEventListener('click', () => {
+    autoRotate = !autoRotate;
+    btnRotate.textContent = autoRotate ? '🔄 অটো-রোটেট' : '🔄 রোটেট: বন্ধ';
+    btnRotate.classList.toggle('active', autoRotate);
+  });
+
+  const zoomSlider = document.getElementById('zoom-slider');
+  function setZoom(val) {
+    zoom = Math.max(0.5, Math.min(3.5, val));
+    zoomSlider.value = zoom.toFixed(2);
+  }
+
+  zoomSlider.addEventListener('input', (e) => setZoom(parseFloat(e.target.value)));
+  document.getElementById('btn-zoom-in').addEventListener('click', () => setZoom(zoom + 0.25));
+  document.getElementById('btn-zoom-out').addEventListener('click', () => setZoom(zoom - 0.25));
+
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    rotX = 0.24;
+    rotY = -0.35;
+    panX = 0;
+    panY = 0;
+    setZoom(1.0);
+  });
+
+  document.getElementById('speed-slider').addEventListener('input', (e) => {
+    simSpeed = parseFloat(e.target.value);
+  });
+
+  // Mouse & Touch Orbit + Pinch Zoom
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('mousedown', (e) => {
+    if (e.button === 2 || e.shiftKey) {
+      isPanning = true;
+    } else {
+      isDragging = true;
+      autoRotate = false;
+      btnRotate.textContent = '🔄 রোটেট: বন্ধ';
+      btnRotate.classList.remove('active');
+    }
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+  });
+
+  window.addEventListener('mouseup', () => {
+    isDragging = false;
+    isPanning = false;
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isDragging && !isPanning) return;
+    const dx = e.clientX - lastMouseX;
+    const dy = e.clientY - lastMouseY;
+    if (isPanning) {
+      panX += dx;
+      panY += dy;
+    } else {
+      rotY += dx * 0.008;
+      rotX += dy * 0.008;
+      rotX = Math.max(-1.1, Math.min(1.1, rotX));
+    }
+    lastMouseX = e.clientX;
+    lastMouseY = e.clientY;
+  });
+
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.1 : 0.9;
+    setZoom(zoom * factor);
+  }, { passive: false });
+
+  canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) {
+      isDragging = true;
+      autoRotate = false;
+      btnRotate.textContent = '🔄 রোটেট: বন্ধ';
+      btnRotate.classList.remove('active');
+      lastMouseX = e.touches[0].clientX;
+      lastMouseY = e.touches[0].clientY;
+    } else if (e.touches.length === 2) {
+      isDragging = false;
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      initialPinchDist = Math.hypot(dx, dy);
+      initialZoom = zoom;
+      lastMouseX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      lastMouseY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    }
+  }, { passive: false });
+
+  window.addEventListener('touchend', () => { isDragging = false; });
+
+  canvas.addEventListener('touchmove', (e) => {
+    e.preventDefault();
+    if (e.touches.length === 1 && isDragging) {
+      const dx = e.touches[0].clientX - lastMouseX;
+      const dy = e.touches[0].clientY - lastMouseY;
+      rotY += dx * 0.008;
+      rotX += dy * 0.008;
+      rotX = Math.max(-1.1, Math.min(1.1, rotX));
+      lastMouseX = e.touches[0].clientX;
+      lastMouseY = e.touches[0].clientY;
+    } else if (e.touches.length === 2 && initialPinchDist > 0) {
+      const dx = e.touches[0].clientX - e.touches[1].clientX;
+      const dy = e.touches[0].clientY - e.touches[1].clientY;
+      const dist = Math.hypot(dx, dy);
+      setZoom(initialZoom * (dist / initialPinchDist));
+
+      const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+      panX += midX - lastMouseX;
+      panY += midY - lastMouseY;
+      lastMouseX = midX;
+      lastMouseY = midY;
+    }
+  }, { passive: false });
+
+  // Ultra-Sharp Vector 3D Projection
+  function project(x, y, z) {
+    const responsiveScale = Math.min(width / 640, height / 460, 1.25);
+    const effectiveZoom = zoom * responsiveScale;
+
+    let cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    let x1 = x * cosY - z * sinY;
+    let z1 = z * cosY + x * sinY;
+
+    let cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+    let y2 = y * cosX - z1 * sinX;
+    let z2 = z1 * cosX + y * sinX;
+
+    const fov = 820;
+    const scale = (fov / (fov + z2)) * effectiveZoom;
+    return {
+      x: width / 2 + panX + x1 * scale,
+      y: height / 2 + 18 + panY + y2 * scale,
+      scale: scale,
+      z: z2
+    };
+  }
+
+  function drawLine3D(p1, p2, color, lineWidth = 2) {
+    const a = project(p1.x, p1.y, p1.z);
+    const b = project(p2.x, p2.y, p2.z);
+    ctx.save();
+    ctx.beginPath();
+    ctx.lineCap = "round";
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = Math.max(1.2, lineWidth * ((a.scale + b.scale) / 2));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBox3D(cx, cy, cz, w, h, d, fillColor, strokeColor) {
+    const hw = w / 2, hh = h / 2, hd = d / 2;
+    const vertices = [
+      { x: cx - hw, y: cy - hh, z: cz - hd },
+      { x: cx + hw, y: cy - hh, z: cz - hd },
+      { x: cx + hw, y: cy + hh, z: cz - hd },
+      { x: cx - hw, y: cy + hh, z: cz - hd },
+      { x: cx - hw, y: cy - hh, z: cz + hd },
+      { x: cx + hw, y: cy - hh, z: cz + hd },
+      { x: cx + hw, y: cy + hh, z: cz + hd },
+      { x: cx - hw, y: cy + hh, z: cz + hd }
+    ];
+
+    const projected = vertices.map(v => project(v.x, v.y, v.z));
+
+    const faces = [
+      { idx: [0, 1, 2, 3] },
+      { idx: [5, 4, 7, 6] },
+      { idx: [4, 0, 3, 7] },
+      { idx: [1, 5, 6, 2] },
+      { idx: [4, 5, 1, 0] },
+      { idx: [3, 2, 6, 7] }
+    ];
+
+    faces.sort((a, b) => {
+      const za = a.idx.reduce((sum, i) => sum + projected[i].z, 0) / 4;
+      const zb = b.idx.reduce((sum, i) => sum + projected[i].z, 0) / 4;
+      return zb - za;
+    });
+
+    faces.forEach(f => {
+      ctx.beginPath();
+      ctx.lineJoin = "round";
+      f.idx.forEach((vi, idx) => {
+        const p = projected[vi];
+        if (idx === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = fillColor;
+      ctx.fill();
+      if (strokeColor) {
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = Math.max(1, 1.2 * projected[0].scale);
+        ctx.stroke();
+      }
+    });
+  }
+
+  function drawSphere3D(x, y, z, radius, color, glowColor, label = "") {
+    const p = project(x, y, z);
+    const r = Math.max(2.5, radius * p.scale);
+    ctx.save();
+    if (glowColor) {
+      ctx.shadowBlur = Math.min(18, 10 * p.scale);
+      ctx.shadowColor = glowColor;
+    }
+    const grad = ctx.createRadialGradient(p.x - r * 0.3, p.y - r * 0.3, r * 0.08, p.x, p.y, r);
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(0.32, color);
+    grad.addColorStop(1, "rgba(2, 6, 23, 0.7)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (label && p.scale > 0.5) {
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#ffffff";
+      const fontSize = Math.max(9.5, Math.round(10.5 * p.scale));
+      ctx.font = `bold ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, p.x, p.y - r - 7 * p.scale);
+    }
+    ctx.restore();
+  }
+
+  function drawLabel3D(x, y, z, text, subtext = "", color = "#f8fafc") {
+    const p = project(x, y, z);
+    ctx.save();
+    const mainSize = Math.max(10.5, Math.round(12.5 * p.scale));
+    ctx.font = `bold ${mainSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Bengali", sans-serif`;
+    ctx.fillStyle = color;
+    ctx.textAlign = "center";
+    ctx.fillText(text, p.x, p.y);
+    if (subtext) {
+      const subSize = Math.max(8.5, Math.round(10 * p.scale));
+      ctx.font = `${subSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Bengali", sans-serif`;
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText(subtext, p.x, p.y + 14.5 * p.scale);
+    }
+    ctx.restore();
+  }
+
+  // Particles: Electrons on external wire + Li+ ions shuttling between Graphite (-85) and LiCoO2 (+85)
+  const electronParticles = [];
+  for (let i = 0; i < 14; i++) {
+    electronParticles.push({ t: i / 14 });
+  }
+
+  const liParticles = [];
+  const layerY = [-55, -28, 0, 28, 55, 82]; // Align with layered intercalation gaps
+  for (let i = 0; i < 18; i++) {
+    liParticles.push({
+      x: -85 + (i / 18) * 170,
+      y: layerY[i % layerY.length],
+      z: ((i % 3) - 1) * 32,
+      speed: 0.95 + (i % 4) * 0.15
+    });
+  }
+
+  const wirePath = [
+    { x: -102, y: -85, z: 0 },
+    { x: -102, y: -175, z: 0 },
+    { x: 0,    y: -175, z: 0 },
+    { x: 102,  y: -175, z: 0 },
+    { x: 102,  y: -85, z: 0 }
+  ];
+
+  function getPointOnPath(path, t) {
+    const totalSegs = path.length - 1;
+    const scaled = t * totalSegs;
+    const idx = Math.min(Math.floor(scaled), totalSegs - 1);
+    const localT = scaled - idx;
+    const p1 = path[idx];
+    const p2 = path[idx + 1];
+    return {
+      x: p1.x + (p2.x - p1.x) * localT,
+      y: p1.y + (p2.y - p1.y) * localT,
+      z: p1.z + (p2.z - p1.z) * localT
+    };
+  }
+
+  function update(dt) {
+    if (!isPlaying) return;
+    const step = dt * simSpeed * 60;
+
+    if (autoRotate && !isDragging && !isPanning) {
+      rotY += 0.004 * rotDir * step;
+      if (rotY > 0.52) rotDir = -1;
+      if (rotY < -0.52) rotDir = 1;
+    }
+
+    if (!isCharging) {
+      chargeLevel = Math.max(0.12, chargeLevel - 0.001 * step);
+    } else {
+      chargeLevel = Math.min(0.95, chargeLevel + 0.0012 * step);
+    }
+
+    // Electron flow on top wire:
+    // Discharging: Anode (-102) -> Cathode (+102)
+    // Charging: Charger pushes Cathode (+102) -> Anode (-102)
+    electronParticles.forEach(p => {
+      if (!isCharging) {
+        p.t += 0.0055 * step;
+        if (p.t >= 1) p.t -= 1;
+      } else {
+        p.t -= 0.0055 * step;
+        if (p.t < 0) p.t += 1;
+      }
+    });
+
+    // Li+ cations shuttling through separator & electrolyte:
+    // Discharging: Graphite Anode (-85) -> LiCoO2 Cathode (+85)
+    // Charging: LiCoO2 Cathode (+85) -> Graphite Anode (-85)
+    liParticles.forEach(p => {
+      if (!isCharging) {
+        p.x += p.speed * step;
+        if (p.x > 86) {
+          p.x = -86;
+          p.y = layerY[Math.floor(Math.random() * layerY.length)];
+          p.z = (Math.random() - 0.5) * 80;
+        }
+      } else {
+        p.x -= p.speed * step;
+        if (p.x < -86) {
+          p.x = 86;
+          p.y = layerY[Math.floor(Math.random() * layerY.length)];
+          p.z = (Math.random() - 0.5) * 80;
+        }
+      }
+    });
+  }
+
+  function draw() {
+    ensureSize();
+    ctx.clearRect(0, 0, width, height);
+
+    // 3D Floor Grid
+    ctx.save();
+    for (let gx = -240; gx <= 240; gx += 60) {
+      drawLine3D({ x: gx, y: 155, z: -120 }, { x: gx, y: 155, z: 120 }, "rgba(56, 189, 248, 0.12)", 1);
+    }
+    for (let gz = -120; gz <= 120; gz += 60) {
+      drawLine3D({ x: -240, y: 155, z: gz }, { x: 240, y: 155, z: gz }, "rgba(56, 189, 248, 0.12)", 1);
+    }
+    ctx.restore();
+
+    // 1. External Wire + Load (Phone/Bulb) OR Charger
+    const wireColor = isCharging ? "#f97316" : "#eab308";
+    for (let i = 0; i < wirePath.length - 1; i++) {
+      drawLine3D(wirePath[i], wirePath[i + 1], wireColor, 4);
+    }
+
+    const topCenter = project(0, -175, 0);
+    ctx.save();
+    if (!isCharging) {
+      const bulbGlow = ctx.createRadialGradient(topCenter.x, topCenter.y, 4, topCenter.x, topCenter.y, 38 * topCenter.scale);
+      bulbGlow.addColorStop(0, "rgba(254, 240, 138, 0.95)");
+      bulbGlow.addColorStop(0.4, "rgba(250, 204, 21, 0.45)");
+      bulbGlow.addColorStop(1, "rgba(250, 204, 21, 0)");
+      ctx.fillStyle = bulbGlow;
+      ctx.beginPath();
+      ctx.arc(topCenter.x, topCenter.y, 38 * topCenter.scale, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.arc(topCenter.x, topCenter.y, 13 * topCenter.scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ca8a04";
+      ctx.lineWidth = Math.max(1.5, 2 * topCenter.scale);
+      ctx.stroke();
+      ctx.restore();
+
+      drawLabel3D(0, -206, 0, "মোবাইল / লোড চলছে (Discharging)", "e⁻ প্রবাহ: গ্রাফাইট (-) → LiCoO₂ (+)", "#fde047");
+    } else {
+      const cw = 78 * topCenter.scale;
+      const ch = 30 * topCenter.scale;
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#fb923c";
+      ctx.lineWidth = Math.max(1.8, 2.2 * topCenter.scale);
+      ctx.beginPath();
+      ctx.roundRect(topCenter.x - cw / 2, topCenter.y - ch / 2, cw, ch, 6 * topCenter.scale);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#fdba74";
+      ctx.font = `bold ${Math.max(9.5, Math.round(11 * topCenter.scale))}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("⚡ CHARGER", topCenter.x, topCenter.y);
+      ctx.restore();
+
+      drawLabel3D(0, -206, 0, "ব্যাটারি চার্জ হচ্ছে (Charging)", "e⁻ প্রবাহ: LiCoO₂ (+) → গ্রাফাইট (-)", "#fdba74");
+    }
+
+    // 2. Current Collectors (Copper on Left Anode, Aluminium on Right Cathode)
+    drawBox3D(-102, 15, 0, 6, 195, 120, "#d97706", "#fbbf24"); // Copper current collector (-)
+    drawLabel3D(-102, -102, 0, "অ্যানোড (-)", "গ্রাফাইট (LiC₆) + Cu", "#cbd5e1");
+
+    drawBox3D(102, 15, 0, 6, 195, 120, "#94a3b8", "#e2e8f0"); // Aluminium current collector (+)
+    drawLabel3D(102, -102, 0, "ক্যাথোড (+)", "LiCoO₂ + Al", "#38bdf8");
+
+    // 3. Layered Intercalation Structure for Graphite Anode (Left) & LiCoO2 Cathode (Right)
+    // Drawing horizontal stacked layers so users can zoom in and see Li+ intercalating between layers!
+    const stackY = [-68, -41, -14, 14, 41, 68, 95];
+    stackY.forEach(ly => {
+      // Graphite carbon sheet (left)
+      drawBox3D(-76, ly, 0, 44, 7, 114, "rgba(71, 85, 105, 0.92)", "#94a3b8");
+      // LiCoO2 metal oxide sheet (right)
+      drawBox3D(76, ly, 0, 44, 7, 114, "rgba(2, 132, 199, 0.88)", "#7dd3fc");
+    });
+
+    // 4. Microporous Polymer Separator in the Middle
+    drawBox3D(0, 15, 0, 8, 192, 116, "rgba(250, 204, 21, 0.18)", "rgba(250, 204, 21, 0.55)");
+    // Micropores visual dots on separator
+    ctx.fillStyle = "rgba(52, 211, 153, 0.75)";
+    const poreStep = zoom > 1.7 ? 14 : 20;
+    for (let py = -70; py <= 95; py += poreStep) {
+      for (let pz = -45; pz <= 45; pz += poreStep) {
+        const pt = project(0, py, pz);
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, Math.max(1.2, 1.8 * pt.scale), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    drawLabel3D(0, -96, 0, "ছিদ্রযুক্ত সেপারেটর", "(Only Li⁺ passes)", "#fde047");
+
+    // 5. Organic Electrolyte Bath (LiPF6 in Ethylene Carbonate) & Outer Casing
+    drawBox3D(0, 18, 0, 224, 202, 132, "rgba(16, 185, 129, 0.10)", "rgba(52, 211, 153, 0.45)");
+    drawLabel3D(0, 138, 0, `জৈব ইলেকট্রোলাইট (LiPF₆) • চার্জ স্তর: ${Math.round(chargeLevel * 100)}%`, "Rocking Chair Ion Flow (Li⁺)", "#6ee7b7");
+
+    // 6. Animated Electrons & Li+ Cations
+    electronParticles.forEach(p => {
+      const pos = getPointOnPath(wirePath, p.t);
+      drawSphere3D(pos.x, pos.y, pos.z, 5.2, "#facc15", "#eab308", "e⁻");
+    });
+
+    liParticles.forEach(p => {
+      drawSphere3D(p.x, p.y, p.z, 5.2, "#34d399", "#10b981", "Li⁺");
+    });
+  }
+
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

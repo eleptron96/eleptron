@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MABCD 3D Slice Cutting - প্রতিসাম্য তল</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #0f172a;
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+  header {
+    background: #1e293b;
+    padding: 12px 16px;
+    text-align: center;
+    border-bottom: 1px solid #334155;
+    z-index: 10;
+  }
+  header h1 { font-size: 16px; font-weight: 700; color: #38bdf8; }
+  header p { font-size: 12px; color: #cbd5e1; margin-top: 2px; }
+  #canvas-container {
+    flex: 1;
+    position: relative;
+    touch-action: none;
+    cursor: grab;
+  }
+  #canvas-container:active { cursor: grabbing; }
+  canvas { display: block; width: 100%; height: 100%; }
+  .controls {
+    background: #1e293b;
+    padding: 12px 16px;
+    border-top: 1px solid #334155;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 10;
+  }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .slider-row label { min-width: 110px; font-weight: 600; color: #e2e8f0; }
+  input[type=range] { flex: 1; accent-color: #38bdf8; height: 6px; }
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  button {
+    background: #334155;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  button.active, button:active {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #fff;
+  }
+  .hint {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.75);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    color: #94a3b8;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>[Pt(NH₃)(py)BrCl] — 3D স্লাইস কাটিং (প্রতিসাম্য তল)</h1>
+  <p>স্ক্রিনে আঙুল ঘুরিয়ে অণুটিকে সব দিক থেকে দেখুন এবং মাঝখান দিয়ে কেটে দেখুন</p>
+</header>
+
+<div id="canvas-container">
+  <div class="hint">আঙুল বা মাউস দিয়ে ৩৬০° ঘোরান • দুই আঙুলে জুম করুন</div>
+  <canvas id="scene"></canvas>
+</div>
+
+<div class="controls">
+  <div class="slider-row">
+    <label for="sliceSlider">স্লাইস কাটিং (চেরা):</label>
+    <input type="range" id="sliceSlider" min="0" max="100" value="0">
+    <span id="sliceVal">0%</span>
+  </div>
+  <div class="btn-row">
+    <button id="togglePlaneBtn" class="active">প্রতিসাম্য তল: চালু</button>
+    <button id="sideViewBtn">পাশ থেকে দেখুন (Side View)</button>
+    <button id="topViewBtn">ওপর থেকে দেখুন (Top View)</button>
+    <button id="resetBtn">রিসেট</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('scene');
+const ctx = canvas.getContext('2d');
+const container = document.getElementById('canvas-container');
+
+let width, height;
+function resize() {
+  width = container.clientWidth;
+  height = container.clientHeight;
+  canvas.width = width * window.devicePixelRatio;
+  canvas.height = height * window.devicePixelRatio;
+  ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+// Camera & interaction state
+let rotX = -0.45;
+let rotY = 0.55;
+let zoom = 1.0;
+let sliceGap = 0; // 0 to 1
+let showPlane = true;
+
+// Atoms: MABCD -> Pt, Br, Cl, NH3, py
+const atoms = [
+  { name: 'Pt',  x: 0,    y: 0, z: 0,    r: 34, color: '#64748b', textColor: '#ffffff' },
+  { name: 'Br',  x: -115, y: 0, z: -115, r: 30, color: '#dc2626', textColor: '#ffffff' },
+  { name: 'Cl',  x: 115,  y: 0, z: -115, r: 28, color: '#16a34a', textColor: '#ffffff' },
+  { name: 'py',  x: 115,  y: 0, z: 115,  r: 28, color: '#2563eb', textColor: '#ffffff' },
+  { name: 'NH₃', x: -115, y: 0, z: 115,  r: 28, color: '#d97706', textColor: '#ffffff' }
+];
+
+function project(x, y, z) {
+  // Rotate Y
+  let cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+  let x1 = x * cosY - z * sinY;
+  let z1 = z * cosY + x * sinY;
+
+  // Rotate X
+  let cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+  let y2 = y * cosX - z1 * sinX;
+  let z2 = z1 * cosX + y * sinX;
+
+  let fov = 600;
+  let scale = (fov / (fov + z2)) * zoom;
+  return {
+    x: width / 2 + x1 * scale,
+    y: height / 2 + y2 * scale,
+    z: z2,
+    scale: scale
+  };
+}
+
+function drawHalfSphere(x, y, z, r, color, label, textColor, isTop) {
+  const p = project(x, y, z);
+  const pr = r * p.scale;
+
+  ctx.save();
+  ctx.translate(p.x, p.y);
+
+  // Clip either top or bottom half in screen-aligned approximation or full sliced look
+  // Better: draw full sphere when sliceGap == 0, or two hemispheres separated along Y
+  const grad = ctx.createRadialGradient(-pr * 0.3, -pr * 0.3, pr * 0.1, 0, 0, pr);
+  grad.addColorStop(0, lightenColor(color, 45));
+  grad.addColorStop(0.6, color);
+  grad.addColorStop(1, darkenColor(color, 35));
+
+  ctx.beginPath();
+  if (sliceGap === 0) {
+    ctx.arc(0, 0, pr, 0, Math.PI * 2);
+  } else {
+    // Draw hemisphere
+    if (isTop) {
+      ctx.arc(0, 0, pr, Math.PI, 0, false);
+      ctx.ellipse(0, 0, pr, pr * 0.28, 0, 0, Math.PI, false);
+    } else {
+      ctx.arc(0, 0, pr, 0, Math.PI, false);
+      ctx.ellipse(0, 0, pr, pr * 0.28, 0, Math.PI, 0, false);
+    }
+  }
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  ctx.stroke();
+
+  // Cut inner flat surface highlight when sliced
+  if (sliceGap > 0) {
+    ctx.beginPath();
+    ctx.ellipse(0, 0, pr, pr * 0.28, 0, 0, Math.PI * 2);
+    ctx.fillStyle = isTop ? 'rgba(255,255,255,0.22)' : 'rgba(14,165,233,0.25)';
+    ctx.fill();
+  }
+
+  // Draw text directly on the ball
+  if (sliceGap === 0 || isTop) {
+    ctx.fillStyle = textColor;
+    ctx.font = `bold ${Math.max(11, Math.round(15 * p.scale))}px system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const yOffset = sliceGap > 0 ? -pr * 0.42 : 0;
+    ctx.fillText(label, 0, yOffset);
+  }
+
+  ctx.restore();
+}
+
+function lightenColor(hex, percent) {
+  let num = parseInt(hex.replace('#',''), 16),
+      amt = Math.round(2.55 * percent),
+      R = Math.min(255, (num >> 16) + amt),
+      G = Math.min(255, (num >> 8 & 0x00FF) + amt),
+      B = Math.min(255, (num & 0x0000FF) + amt);
+  return '#' + (0x1000000 + R*0x10000 + G*0x100 + B).toString(16).slice(1);
+}
+
+function darkenColor(hex, percent) {
+  let num = parseInt(hex.replace('#',''), 16),
+      amt = Math.round(2.55 * percent),
+      R = Math.max(0, (num >> 16) - amt),
+      G = Math.max(0, (num >> 8 & 0x00FF) - amt),
+      B = Math.max(0, (num & 0x0000FF) - amt);
+  return '#' + (0x1000000 + R*0x10000 + G*0x100 + B).toString(16).slice(1);
+}
+
+function drawBond(a1, a2, yShift) {
+  const p1 = project(a1.x, a1.y + yShift, a1.z);
+  const p2 = project(a2.x, a2.y + yShift, a2.z);
+  ctx.beginPath();
+  ctx.moveTo(p1.x, p1.y);
+  ctx.lineTo(p2.x, p2.y);
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = Math.max(2, 5 * p1.scale);
+  ctx.stroke();
+}
+
+function drawSymmetryPlane() {
+  if (!showPlane) return;
+  const size = 185;
+  const corners = [
+    project(-size, 0, -size),
+    project(size, 0, -size),
+    project(size, 0, size),
+    project(-size, 0, size)
+  ];
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(corners[0].x, corners[0].y);
+  for (let i = 1; i < 4; i++) ctx.lineTo(corners[i].x, corners[i].y);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  ctx.strokeStyle = '#38bdf8';
+  ctx.stroke();
+
+  // Label on plane
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#7dd3fc';
+  ctx.font = 'bold 12px system-ui, sans-serif';
+  ctx.fillText('প্রতিসাম্য তল (Plane of Symmetry)', corners[1].x - 70, corners[1].y - 8);
+  ctx.restore();
+}
+
+function render() {
+  ctx.clearRect(0, 0, width, height);
+
+  const offset = sliceGap * 55; // separation distance
+
+  // Collect renderable items sorted by depth
+  let renderList = [];
+
+  if (sliceGap === 0) {
+    // Bonds
+    for (let i = 1; i < atoms.length; i++) {
+      const midZ = project((atoms[0].x + atoms[i].x)/2, 0, (atoms[0].z + atoms[i].z)/2).z;
+      renderList.push({ type: 'bond', a1: atoms[0], a2: atoms[i], yShift: 0, z: midZ });
+    }
+    // Atoms
+    atoms.forEach(a => {
+      renderList.push({ type: 'atom', atom: a, yShift: 0, isTop: true, z: project(a.x, 0, a.z).z });
+    });
+  } else {
+    // Top and Bottom halves
+    [-offset, offset].forEach((yShift, idx) => {
+      const isTop = idx === 0;
+      for (let i = 1; i < atoms.length; i++) {
+        const midZ = project((atoms[0].x + atoms[i].x)/2, yShift, (atoms[0].z + atoms[i].z)/2).z;
+        renderList.push({ type: 'bond', a1: atoms[0], a2: atoms[i], yShift, z: midZ });
+      }
+      atoms.forEach(a => {
+        renderList.push({ type: 'atom', atom: a, yShift, isTop, z: project(a.x, yShift, a.z).z });
+      });
+    });
+  }
+
+  // Plane at y=0
+  renderList.push({ type: 'plane', z: project(0, 0, 0).z });
+
+  // Painter's algorithm (far to near)
+  renderList.sort((a, b) => b.z - a.z);
+
+  renderList.forEach(item => {
+    if (item.type === 'plane') {
+      drawSymmetryPlane();
+    } else if (item.type === 'bond') {
+      drawBond(item.a1, item.a2, item.yShift);
+    } else if (item.type === 'atom') {
+      drawHalfSphere(item.atom.x, item.atom.y + item.yShift, item.atom.z, item.atom.r, item.atom.color, item.atom.name, item.atom.textColor, item.isTop);
+    }
+  });
+
+  requestAnimationFrame(render);
+}
+render();
+
+// Touch & Mouse Controls (Full 360 Rotation + Pinch Zoom)
+let isDragging = false;
+let lastX = 0, lastY = 0;
+let initialPinchDist = null;
+let initialZoom = 1;
+
+canvas.addEventListener('mousedown', e => {
+  isDragging = true;
+  lastX = e.clientX;
+  lastY = e.clientY;
+});
+window.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  rotY += (e.clientX - lastX) * 0.01;
+  rotX += (e.clientY - lastY) * 0.01;
+  lastX = e.clientX;
+  lastY = e.clientY;
+});
+window.addEventListener('mouseup', () => isDragging = false);
+
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoom *= e.deltaY > 0 ? 0.92 : 1.08;
+  zoom = Math.max(0.4, Math.min(2.5, zoom));
+}, { passive: false });
+
+canvas.addEventListener('touchstart', e => {
+  if (e.touches.length === 1) {
+    isDragging = true;
+    lastX = e.touches[0].clientX;
+    lastY = e.touches[0].clientY;
+  } else if (e.touches.length === 2) {
+    isDragging = false;
+    initialPinchDist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    initialZoom = zoom;
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (e.touches.length === 1 && isDragging) {
+    rotY += (e.touches[0].clientX - lastX) * 0.012;
+    rotX += (e.touches[0].clientY - lastY) * 0.012;
+    lastX = e.touches[0].clientX;
+    lastY = e.touches[0].clientY;
+  } else if (e.touches.length === 2 && initialPinchDist) {
+    const dist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    zoom = Math.max(0.4, Math.min(2.5, initialZoom * (dist / initialPinchDist)));
+  }
+}, { passive: false });
+
+canvas.addEventListener('touchend', () => {
+  isDragging = false;
+  initialPinchDist = null;
+});
+
+// UI Buttons & Slider
+const sliceSlider = document.getElementById('sliceSlider');
+const sliceVal = document.getElementById('sliceVal');
+sliceSlider.addEventListener('input', e => {
+  sliceGap = e.target.value / 100;
+  sliceVal.textContent = e.target.value + '%';
+});
+
+const togglePlaneBtn = document.getElementById('togglePlaneBtn');
+togglePlaneBtn.addEventListener('click', () => {
+  showPlane = !showPlane;
+  togglePlaneBtn.textContent = showPlane ? 'প্রতিসাম্য তল: চালু' : 'প্রতিসাম্য তল: বন্ধ';
+  togglePlaneBtn.classList.toggle('active', showPlane);
+});
+
+document.getElementById('sideViewBtn').addEventListener('click', () => {
+  rotX = -0.05;
+  rotY = 0.78;
+  sliceSlider.value = 70;
+  sliceGap = 0.7;
+  sliceVal.textContent = '70%';
+});
+
+document.getElementById('topViewBtn').addEventListener('click', () => {
+  rotX = -1.55;
+  rotY = 0;
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  rotX = -0.45;
+  rotY = 0.55;
+  zoom = 1.0;
+  sliceSlider.value = 0;
+  sliceGap = 0;
+  sliceVal.textContent = '0%';
+});
+</script>
+</body>
+</html>
