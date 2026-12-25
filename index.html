@@ -6,67 +6,137 @@
     <title>Eleptron - 3D Chemistry</title>
     <style>
         body {
-            font-family: system-ui, -apple-system, sans-serif;
-            background-color: #0d1117;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0b111e;
             color: #ffffff;
             margin: 0;
             padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .header {
             text-align: center;
+            margin-bottom: 20px;
         }
-        h1 {
-            color: #58a6ff;
-            margin-bottom: 5px;
+        .header h1 {
+            color: #38bdf8;
+            font-size: 28px;
+            margin: 0 0 8px 0;
         }
-        p {
-            color: #8b949e;
-            margin-bottom: 25px;
+        .header p {
+            color: #94a3b8;
             font-size: 14px;
+            margin: 0;
+        }
+        .search-box {
+            width: 100%;
+            max-width: 450px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            background-color: #1e293b;
+            color: #ffffff;
+            font-size: 16px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .search-box input:focus {
+            border-color: #38bdf8;
         }
         .menu-list {
+            width: 100%;
+            max-width: 450px;
             display: flex;
             flex-direction: column;
             gap: 12px;
-            max-width: 450px;
-            margin: 0 auto;
         }
-        .btn {
-            background-color: #161b22;
-            color: #58a6ff;
-            border: 1px solid #30363d;
-            padding: 15px;
-            border-radius: 10px;
+        .menu-item {
+            display: flex;
+            align-items: center;
+            background: linear-gradient(145deg, #162032, #1e293b);
+            border: 1px solid #2d3748;
+            padding: 15px 18px;
+            border-radius: 12px;
             text-decoration: none;
+            color: #38bdf8;
+            font-weight: 600;
             font-size: 16px;
-            font-weight: bold;
-            display: block;
-            transition: 0.2s;
+            transition: transform 0.2s, border-color 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
         }
-        .btn:active {
-            background-color: #1f6feb;
-            color: white;
+        .menu-item:active {
+            transform: scale(0.98);
+            border-color: #38bdf8;
+        }
+        .badge {
+            background-color: #0284c7;
+            color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-right: 12px;
+        }
+        .no-result {
+            display: none;
+            text-align: center;
+            color: #94a3b8;
+            margin-top: 20px;
         }
     </style>
 </head>
 <body>
 
-    <h1>🧪 Eleptron</h1>
-    <p>যেকোনো একটি 3D মডেল বা টপিক বেছে নিন</p>
-
-    <div class="menu-list">
-        <!-- নিচের লাইনগুলো কপি করে ভবিষ্যতে নতুন বাটন যোগ করতে পারবেন -->
-        <a href="cisplatin.html" class="btn">1. Cisplatin 3D Model</a>
-        <a href="m cisplatin-v3.html" class="btn">2. Cisplatin v3</a>
-        <a href="transplatin-v3.html" class="btn">3. Transplatin v3</a>
-        <a href="daniell_cell_3d.html" class="btn">4. Daniell Cell 3D</a>
-        <a href="lithium_ion_battery_3d.html" class="btn">5. Lithium Ion Battery 3D</a>
-        <a href="inverter_lead_battery_3d.html" class="btn">6. Inverter Lead Battery 3D</a>
-        <a href="bacon_fuel_cell_3d.html" class="btn">7. Bacon Fuel Cell 3D</a>
-        <a href="tetrahedral-zn-nh3-cl2.html" class="btn">8. Tetrahedral [Zn(NH3)2Cl2]</a>
-        <a href="Tetrahedral-ForceSlice-3D.html" class="btn">9. Tetrahedral ForceSlice 3D</a>
-        <a href="SquarePlanar-Slice-3D-v2.html" class="btn">10. Square Planar Slice 3D</a>
-        <a href="MABCD_3D_Slice_Cutting.html" class="btn">11. MABCD 3D Slice Cutting</a>
-        <a href="MABCD_3D_Slice_Cutting_v4.html" class="btn">12. MABCD 3D Slice Cutting v4</a>
+    <div class="header">
+        <h1>🧪 Eleptron</h1>
+        <p>যেকোনো একটি 3D মডেল বা টপিক বেছে নিন</p>
     </div>
+
+    <div class="search-box">
+        <input type="text" id="searchInput" onkeyup="filterModels()" placeholder="🔍 মডেলের নাম লিখে সার্চ করুন...">
+    </div>
+
+    <div class="menu-list" id="modelList">
+        <a href="cisplatin.html" class="menu-item"><span class="badge">01</span> Cisplatin 3D Model</a>
+        <a href="m cisplatin-v3.html" class="menu-item"><span class="badge">02</span> Cisplatin v3</a>
+        <a href="transplatin-v3.html" class="menu-item"><span class="badge">03</span> Transplatin v3</a>
+        <a href="daniell_cell_3d.html" class="menu-item"><span class="badge">04</span> Daniell Cell 3D</a>
+        <a href="lithium_ion_battery_3d.html" class="menu-item"><span class="badge">05</span> Lithium Ion Battery 3D</a>
+        <a href="inverter_lead_battery_3d.html" class="menu-item"><span class="badge">06</span> Inverter Lead Battery 3D</a>
+        <a href="bacon_fuel_cell_3d.html" class="menu-item"><span class="badge">07</span> Bacon Fuel Cell 3D</a>
+        <a href="tetrahedral-zn-nh3-cl2.html" class="menu-item"><span class="badge">08</span> Tetrahedral [Zn(NH3)2Cl2]</a>
+        <a href="Tetrahedral-ForceSlice-3D.html" class="menu-item"><span class="badge">09</span> Tetrahedral ForceSlice 3D</a>
+        <a href="SquarePlanar-Slice-3D-v2.html" class="menu-item"><span class="badge">10</span> Square Planar Slice 3D</a>
+        <a href="MABCD_3D_Slice_Cutting.html" class="menu-item"><span class="badge">11</span> MABCD 3D Slice Cutting</a>
+        <a href="MABCD_3D_Slice_Cutting_v4.html" class="menu-item"><span class="badge">12</span> MABCD 3D Slice Cutting v4</a>
+    </div>
+
+    <div class="no-result" id="noResult">কোনো মডেল খুঁজে পাওয়া যায়নি।</div>
+
+    <script>
+        function filterModels() {
+            let input = document.getElementById('searchInput').value.toLowerCase();
+            let items = document.getElementsByClassName('menu-item');
+            let hasVisible = false;
+
+            for (let i = 0; i < items.length; i++) {
+                let text = items[i].textContent.toLowerCase();
+                if (text.includes(input)) {
+                    items[i].style.display = "flex";
+                    hasVisible = true;
+                } else {
+                    items[i].style.display = "none";
+                }
+            }
+            document.getElementById('noResult').style.display = hasVisible ? "none" : "block";
+        }
+    </script>
 
 </body>
 </html>
