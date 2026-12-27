@@ -8,6 +8,8 @@
 body { font-family: sans-serif; background-color: #0b111e; color: #ffffff; margin: 0; padding: 16px 16px 80px 16px; display: flex; flex-direction: column; align-items: center; }
 .header { width: 100%; max-width: 450px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
 .header h1 { color: #38bdf8; font-size: 24px; margin: 0; }
+.header-right { display: flex; align-items: center; gap: 6px; }
+.lang-select { background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; border-radius: 8px; padding: 4px 6px; font-size: 11px; font-weight: bold; outline: none; cursor: pointer; }
 .status-pill { background: #1e293b; border: 1px solid #334155; color: #38bdf8; padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; }
 .banner { width: 100%; max-width: 450px; background: linear-gradient(135deg, #0284c7, #1d4ed8); border-radius: 14px; padding: 16px; box-sizing: border-box; margin-bottom: 16px; cursor: pointer; }
 .banner-tag { background: #facc15; color: #000; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 6px; display: inline-block; margin-bottom: 6px; }
@@ -22,9 +24,9 @@ body { font-family: sans-serif; background-color: #0b111e; color: #ffffff; margi
 .menu-item { display: flex; align-items: center; justify-content: space-between; background: #162032; border: 1px solid #2d3748; padding: 15px 16px; border-radius: 12px; color: #38bdf8; font-weight: bold; font-size: 15px; cursor: pointer; }
 .item-left { display: flex; align-items: center; }
 .badge { background-color: #0284c7; color: #ffffff; padding: 4px 9px; border-radius: 8px; font-size: 12px; margin-right: 12px; }
-.tag-free { background-color: #059669; color: #ffffff; padding: 3px 8px; border-radius: 6px; font-size: 11px; }
-.tag-pro { background-color: #d97706; color: #ffffff; padding: 3px 8px; border-radius: 6px; font-size: 11px; }
-.tag-soon { background-color: #475569; color: #e2e8f0; padding: 3px 8px; border-radius: 6px; font-size: 11px; }
+.tag-free { background-color: #059669; color: #ffffff; padding: 3px 8px; border-radius: 6px; font-size: 11px; white-space: nowrap; }
+.tag-pro { background-color: #d97706; color: #ffffff; padding: 3px 8px; border-radius: 6px; font-size: 11px; white-space: nowrap; }
+.tag-soon { background-color: #475569; color: #e2e8f0; padding: 3px 8px; border-radius: 6px; font-size: 11px; white-space: nowrap; }
 .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #1e293b; border-top: 1px solid #334155; display: flex; justify-content: space-around; padding: 12px 0; z-index: 900; }
 .nav-tab { color: #94a3b8; text-align: center; font-size: 12px; font-weight: bold; cursor: pointer; }
 .nav-tab.active { color: #38bdf8; }
@@ -43,13 +45,20 @@ body { font-family: sans-serif; background-color: #0b111e; color: #ffffff; margi
 
 <div class="header">
 <h1>Eleptron</h1>
+<div class="header-right">
+<select id="langSelect" class="lang-select" onchange="changeLanguage(this.value)">
+<option value="bn">বাংলা</option>
+<option value="en">English</option>
+<option value="hi">हिन्दी</option>
+</select>
 <span class="status-pill" id="sessionStatus">Free Mode</span>
 </div>
+</div>
 
-<div class="banner" onclick="openModal('Eleptron Full Course Pack')">
-<span class="banner-tag">EXAM SPECIAL 50% OFF</span>
-<h2>Class 11 & 12 3D Chemistry</h2>
-<p>সমস্ত 3D মডেল + সাজেশন PDF + মক টেস্ট মাত্র ₹১৯৯ (ক্লিক করুন)</p>
+<div class="banner" onclick="openModal('full_pack')">
+<span class="banner-tag" id="bannerTag">EXAM SPECIAL 50% OFF</span>
+<h2 id="bannerTitle">Class 11 & 12 3D Chemistry</h2>
+<p id="bannerDesc">সমস্ত 3D মডেল + সাজেশন PDF + মক টেস্ট মাত্র ₹১৯৯ (ক্লিক করুন)</p>
 </div>
 
 <div class="search-box">
@@ -64,237 +73,320 @@ body { font-family: sans-serif; background-color: #0b111e; color: #ffffff; margi
 <div class="menu-list" id="mainContainer"></div>
 
 <div class="bottom-nav">
-<div class="nav-tab active" onclick="showHome()">Home</div>
-<div class="nav-tab" onclick="showMaterials()">PDF & Syllabus</div>
-<div class="nav-tab" onclick="showQuizzes()">Quiz Test</div>
-<div class="nav-tab" onclick="openModal('Course Subscription')">Store (Pro)</div>
+<div class="nav-tab active" id="navHome" onclick="showHome()">হোম</div>
+<div class="nav-tab" id="navPdf" onclick="showMaterials()">PDF ও সিলেবাস</div>
+<div class="nav-tab" id="navQuiz" onclick="showQuizzes()">কুইজ টেস্ট</div>
+<div class="nav-tab" id="navStore" onclick="openModal('course_sub')">স্টোর (Pro)</div>
 </div>
 
 <div class="modal-overlay" id="proModal">
 <div class="modal-box">
-<h2>PRO মেম্বারশিপ আনলক</h2>
+<h2 id="modalTitle">PRO মেম্বারশিপ আনলক</h2>
 <p id="modalModelName" style="font-weight:bold; color:#fff;"></p>
-<p>কোর্স কিনলে প্রতিটি লগইনে ২৪ ঘণ্টার জন্য সমস্ত 3D মডেল, PDF ও কুইজ আনলক থাকবে।</p>
-<a href="https://wa.me" target="_blank" class="unlock-btn">WhatsApp-এ কোর্স কিনুন (₹১৯৯)</a>
+<p id="modalDesc">কোর্স কিনলে প্রতিটি লগইনে ২৪ ঘণ্টার জন্য সমস্ত 3D মডেল, PDF ও কুইজ আনলক থাকবে।</p>
+<a href="https://wa.me" target="_blank" class="unlock-btn" id="waBuyBtn">WhatsApp-এ কোর্স কিনুন (₹১৯৯)</a>
 <div class="pass-box">
-<p style="font-size:12px; margin:0 0 6px 0; color:#94a3b8;">পাসওয়ার্ড দিয়ে আনলক করুন:</p>
+<p id="passLabel" style="font-size:12px; margin:0 0 6px 0; color:#94a3b8;">পাসওয়ার্ড দিয়ে আনলক করুন:</p>
 <input type="text" id="secretCodeInput" placeholder="পাসওয়ার্ড লিখুন...">
-<button class="pass-btn" onclick="verifyCode()">আনলক করুন</button>
+<button class="pass-btn" id="passBtn" onclick="verifyCode()">আনলক করুন</button>
 </div>
-<button class="close-btn" onclick="closeModal()">বন্ধ করুন</button>
+<button class="close-btn" id="closeBtn" onclick="closeModal()">বন্ধ করুন</button>
 </div>
 </div>
 <script>
 var DAILY_PASS = "CHEM24";
 var OWNER_PASS = "minnatul9692";
+var curLang = localStorage.getItem("eleptron_lang") || "bn";
+
+var i18n = {
+  bn: {
+    freeMode: "ফ্রি মোড", adminMode: "অ্যাডমিন মোড", proLeft: "PRO ({h} ঘণ্টা বাকি)",
+    bannerTag: "EXAM SPECIAL 50% OFF", bannerTitle: "ক্লাস ১১ ও ১২ 3D কেমিস্ট্রি",
+    bannerDesc: "সমস্ত 3D মডেল + সাজেশন PDF + মক টেস্ট মাত্র ₹১৯৯ (ক্লিক করুন)",
+    searchPlaceholder: "3D মডেল বা অধ্যায় খুঁজুন...",
+    navHome: "হোম", navPdf: "PDF ও সিলেবাস", navQuiz: "কুইজ টেস্ট", navStore: "স্টোর (Pro)",
+    homeCrumb: "হোম মেনু", homeLab: "3D কেমিস্ট্রি ল্যাব (ক্লাস ১১ ও ১২)",
+    homePdf: "সিলেবাস ও প্রশ্ন-উত্তর (PDF)", homeQuiz: "অনলাইন কুইজ টেস্ট (Quiz)",
+    modelsTag: "১২টি মডেল", selectClassCrumb: "শ্রেণি নির্বাচন করুন",
+    class12Title: "দ্বাদশ শ্রেণি (Class 12)", class11Title: "একাদশ শ্রেণি (Class 11)",
+    soonTag: "শীঘ্রই", soonAlert: "একাদশ শ্রেণির 3D মডেল শীঘ্রই যুক্ত করা হচ্ছে!",
+    class12ChapCrumb: "দ্বাদশ শ্রেণি - অধ্যায়সমূহ", pdfCrumb: "সিলেবাস ও সাজেশন PDF",
+    quizCrumb: "অনলাইন মক টেস্ট ও কুইজ", searchCrumb: "সার্চ রেজাল্ট",
+    openTag: "খুলুন", proTag: "PRO", fileSoonAlert: "এই ফাইলটি শীঘ্রই আপলোড করা হবে!",
+    modalTitle: "PRO মেম্বারশিপ আনলক", fullPack: "Eleptron সম্পূর্ণ কোর্স প্যাক",
+    courseSub: "কোর্স সাবস্ক্রিপশন",
+    modalDesc: "কোর্স কিনলে প্রতিটি লগইনে ২৪ ঘণ্টার জন্য সমস্ত 3D মডেল, PDF ও কুইজ আনলক থাকবে।",
+    waBtn: "WhatsApp-এ কোর্স কিনুন (₹১৯৯)", passLabel: "পাসওয়ার্ড দিয়ে আনলক করুন:",
+    passPlaceholder: "পাসওয়ার্ড লিখুন...", passBtn: "আনলক করুন", closeBtn: "বন্ধ করুন",
+    success24h: "সফল! আগামী ২৪ ঘণ্টার জন্য সমস্ত প্রিমিয়াম কনটেন্ট আনলক করা হলো।",
+    successAdmin: "অ্যাডমিন মোড চালু হয়েছে! সারাজীবনের জন্য সব আনলক করা হলো।",
+    wrongPass: "ভুল পাসওয়ার্ড! সঠিক পাসওয়ার্ডের জন্য যোগাযোগ করুন।",
+    chap_coord: "সবর্গীয় যৌগ (Coordination Compounds)",
+    chap_electro: "তড়িৎরসায়ন (Electrochemistry)",
+    pdf_12_syl: "দ্বাদশ শ্রেণির নতুন কেমিস্ট্রি সিলেবাস PDF",
+    pdf_11_syl: "একাদশ শ্রেণির নতুন কেমিস্ট্রি সিলেবাস PDF",
+    pdf_electro_q: "তড়িৎরসায়ন গুরুত্বপূর্ণ প্রশ্ন-উত্তর PDF",
+    pdf_coord_n: "সবর্গীয় যৌগ নোটস PDF",
+    quiz_demo: "ডেমো কুইজ: সবর্গীয় যৌগ (Coordination Compounds)",
+    quiz_mock1: "মক টেস্ট ০১: তড়িৎরসায়ন (২০ নম্বর)"
+  },
+  en: {
+    freeMode: "Free Mode", adminMode: "Admin Mode", proLeft: "PRO ({h}h left)",
+    bannerTag: "EXAM SPECIAL 50% OFF", bannerTitle: "Class 11 & 12 3D Chemistry",
+    bannerDesc: "All 3D Models + Suggestion PDF + Mock Test at ₹199 (Click)",
+    searchPlaceholder: "Search 3D models or chapters...",
+    navHome: "Home", navPdf: "PDF & Syllabus", navQuiz: "Quiz Test", navStore: "Store (Pro)",
+    homeCrumb: "Home Menu", homeLab: "3D Chemistry Lab (Class 11 & 12)",
+    homePdf: "Syllabus & Q&A Notes (PDF)", homeQuiz: "Online Quiz Test (MCQ)",
+    modelsTag: "12 MODELS", selectClassCrumb: "Select Class",
+    class12Title: "Class 12 (Higher Secondary)", class11Title: "Class 11 (Higher Secondary)",
+    soonTag: "SOON", soonAlert: "Class 11 3D models will be added very soon!",
+    class12ChapCrumb: "Class 12 - Chapters", pdfCrumb: "Syllabus & Suggestion PDF",
+    quizCrumb: "Online Mock Tests & Quizzes", searchCrumb: "Search Results",
+    openTag: "OPEN", proTag: "PRO", fileSoonAlert: "This file will be uploaded soon!",
+    modalTitle: "Unlock PRO Membership", fullPack: "Eleptron Full Course Pack",
+    courseSub: "Course Subscription",
+    modalDesc: "Purchasing the course unlocks all 3D models, PDFs, and quizzes for 24 hours per login.",
+    waBtn: "Buy Course on WhatsApp (₹199)", passLabel: "Unlock with Password:",
+    passPlaceholder: "Enter password...", passBtn: "Unlock Now", closeBtn: "Close",
+    success24h: "Success! All premium content is unlocked for the next 24 hours.",
+    successAdmin: "Admin Mode activated! Everything is unlocked for lifetime.",
+    wrongPass: "Wrong password! Please contact us for the valid password.",
+    chap_coord: "Coordination Compounds", chap_electro: "Electrochemistry",
+    pdf_12_syl: "Class 12 New Chemistry Syllabus PDF",
+    pdf_11_syl: "Class 11 New Chemistry Syllabus PDF",
+    pdf_electro_q: "Electrochemistry Important Questions PDF",
+    pdf_coord_n: "Coordination Compounds Notes PDF",
+    quiz_demo: "Demo Quiz: Coordination Compounds",
+    quiz_mock1: "Mock Test 01: Electrochemistry (20 Marks)"
+  },
+  hi: {
+    freeMode: "फ्री मोड", adminMode: "एडमिन मोड", proLeft: "PRO ({h} घंटे शेष)",
+    bannerTag: "EXAM SPECIAL 50% OFF", bannerTitle: "कक्षा 11 और 12 3D केमिस्ट्री",
+    bannerDesc: "सभी 3D मॉडल + सजेशन PDF + मॉक टेस्ट केवल ₹199 में (क्लिक करें)",
+    searchPlaceholder: "3D मॉडल या अध्याय खोजें...",
+    navHome: "होम", navPdf: "PDF और सिलेबस", navQuiz: "क्विज़ टेस्ट", navStore: "स्टोर (Pro)",
+    homeCrumb: "होम मेनू", homeLab: "3D केमिस्ट्री लैब (कक्षा 11 और 12)",
+    homePdf: "सिलेबस और प्रश्न-उत्तर (PDF)", homeQuiz: "ऑनलाइन क्विज़ टेस्ट (Quiz)",
+    modelsTag: "12 मॉडल", selectClassCrumb: "कक्षा चुनें",
+    class12Title: "कक्षा 12 (Class 12)", class11Title: "कक्षा 11 (Class 11)",
+    soonTag: "जल्द आ रहा है", soonAlert: "कक्षा 11 के 3D मॉडल जल्द ही जोड़े जा रहे हैं!",
+    class12ChapCrumb: "कक्षा 12 - अध्याय", pdfCrumb: "सिलेबस और सजेशन PDF",
+    quizCrumb: "ऑनलाइन मॉक टेस्ट और क्विज़", searchCrumb: "खोज परिणाम",
+    openTag: "खोलें", proTag: "PRO", fileSoonAlert: "यह फ़ाइल जल्द ही अपलोड की जाएगी!",
+    modalTitle: "PRO मेंबरशिप अनलॉक करें", fullPack: "Eleptron फुल कोर्स पैक",
+    courseSub: "कोर्स सब्सक्रिप्शन",
+    modalDesc: "कोर्स खरीदने पर प्रत्येक लॉगिन में 24 घंटे के लिए सभी 3D मॉडल, PDF और क्विज़ अनलॉक रहेंगे।",
+    waBtn: "WhatsApp पर कोर्स खरीदें (₹199)", passLabel: "पासवर्ड डालकर अनलॉक करें:",
+    passPlaceholder: "पासवर्ड लिखें...", passBtn: "अनलॉक करें", closeBtn: "बंद करें",
+    success24h: "सफल! अगले 24 घंटों के लिए सभी प्रीमियम कंटेंट अनलॉक हो गए हैं।",
+    successAdmin: "एडमिन मोड चालू हो गया है! आजीवन के लिए सब कुछ अनलॉक है।",
+    wrongPass: "गलत पासवर्ड! सही पासवर्ड के लिए संपर्क करें।",
+    chap_coord: "उपसहसंयोजक यौगिक (Coordination Compounds)",
+    chap_electro: "वैद्युतरसायन (Electrochemistry)",
+    pdf_12_syl: "कक्षा 12 नया केमिस्ट्री सिलेबस PDF",
+    pdf_11_syl: "कक्षा 11 नया केमिस्ट्री सिलेबस PDF",
+    pdf_electro_q: "वैद्युतरसायन महत्वपूर्ण प्रश्न-उत्तर PDF",
+    pdf_coord_n: "उपसहसंयोजक यौगिक नोट्स PDF",
+    quiz_demo: "डेमो क्विज़: उपसहसंयोजक यौगिक",
+    quiz_mock1: "मॉक टेस्ट 01: वैद्युतरसायन (20 अंक)"
+  }
+};
+function t(key) {
+  return (i18n[curLang] && i18n[curLang][key]) ? i18n[curLang][key] : i18n["bn"][key];
+}
 
 function isUnlocked() {
-var loginTime = localStorage.getItem("eleptron_24h_time");
-if (!loginTime) return false;
-if (loginTime === "owner") return true;
-var now = new Date().getTime();
-if (now - parseInt(loginTime) < 24 * 60 * 60 * 1000) return true;
-localStorage.removeItem("eleptron_24h_time");
-return false;
+  var loginTime = localStorage.getItem("eleptron_24h_time");
+  if (!loginTime) return false;
+  if (loginTime === "owner") return true;
+  if (new Date().getTime() - parseInt(loginTime) < 86400000) return true;
+  localStorage.removeItem("eleptron_24h_time");
+  return false;
 }
 
 var isPro = isUnlocked();
 
-var allModels = [
-{ name: "Cisplatin 3D Model", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "cisplatin.html", free: true },
-{ name: "Cisplatin v3", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "m cisplatin-v3.html", free: false },
-{ name: "Transplatin v3", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "transplatin-v3.html", free: false },
-{ name: "Tetrahedral [Zn(NH3)2Cl2]", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "tetrahedral-zn-nh3-cl2.html", free: true },
-{ name: "Tetrahedral ForceSlice 3D", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "Tetrahedral-ForceSlice-3D.html", free: false },
-{ name: "Square Planar Slice 3D", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "SquarePlanar-Slice-3D-v2.html", free: false },
-{ name: "MABCD 3D Slice Cutting", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "MABCD_3D_Slice_Cutting.html", free: false },
-{ name: "MABCD 3D Slice Cutting v4", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "MABCD_3D_Slice_Cutting_v4.html", free: false },
-{ name: "Daniell Cell 3D", cls: "Class 12", chap: "তড়িৎরসায়ন (Electrochemistry)", url: "daniell_cell_3d.html", free: true },
-{ name: "Lithium Ion Battery 3D", cls: "Class 12", chap: "তড়িৎরসায়ন (Electrochemistry)", url: "lithium_ion_battery_3d.html", free: false },
-{ name: "Inverter Lead Battery 3D", cls: "Class 12", chap: "তড়িৎরসায়ন (Electrochemistry)", url: "inverter_lead_battery_3d.html", free: false },
-{ name: "Bacon Fuel Cell 3D", cls: "Class 12", chap: "তড়িৎরসায়ন (Electrochemistry)", url: "bacon_fuel_cell_3d.html", free: false }
-];
+var allModels = new Array(
+  { name: "Cisplatin 3D Model", cls: "Class 12", chapKey: "chap_coord", url: "cisplatin.html", free: true },
+  { name: "Cisplatin v3", cls: "Class 12", chapKey: "chap_coord", url: "m cisplatin-v3.html", free: false },
+  { name: "Transplatin v3", cls: "Class 12", chapKey: "chap_coord", url: "transplatin-v3.html", free: false },
+  { name: "Tetrahedral [Zn(NH3)2Cl2]", cls: "Class 12", chapKey: "chap_coord", url: "tetrahedral-zn-nh3-cl2.html", free: true },
+  { name: "Tetrahedral ForceSlice 3D", cls: "Class 12", chapKey: "chap_coord", url: "Tetrahedral-ForceSlice-3D.html", free: false },
+  { name: "Square Planar Slice 3D", cls: "Class 12", chapKey: "chap_coord", url: "SquarePlanar-Slice-3D-v2.html", free: false },
+  { name: "MABCD 3D Slice Cutting", cls: "Class 12", chapKey: "chap_coord", url: "MABCD_3D_Slice_Cutting.html", free: false },
+  { name: "MABCD 3D Slice Cutting v4", cls: "Class 12", chapKey: "chap_coord", url: "MABCD_3D_Slice_Cutting_v4.html", free: false },
+  { name: "Daniell Cell 3D", cls: "Class 12", chapKey: "chap_electro", url: "daniell_cell_3d.html", free: true },
+  { name: "Lithium Ion Battery 3D", cls: "Class 12", chapKey: "chap_electro", url: "lithium_ion_battery_3d.html", free: false },
+  { name: "Inverter Lead Battery 3D", cls: "Class 12", chapKey: "chap_electro", url: "inverter_lead_battery_3d.html", free: false },
+  { name: "Bacon Fuel Cell 3D", cls: "Class 12", chapKey: "chap_electro", url: "bacon_fuel_cell_3d.html", free: false }
+);
 
-var pdfList = [
-{ name: "Class 12 New Chemistry Syllabus PDF", url: "HS CHEMISTRY SYLLABUS .pdf", free: true },
-{ name: "Class 11 New Chemistry Syllabus PDF", url: "#", free: true },
-{ name: "Electrochemistry Important Questions PDF", url: "#", free: false },
-{ name: "Coordination Compounds Notes PDF", url: "#", free: false }
-];
+var pdfList = new Array(
+  { nameKey: "pdf_12_syl", url: "HS CHEMISTRY SYLLABUS .pdf", free: true },
+  { nameKey: "pdf_11_syl", url: "HS CHEMISTRY SYLLABUS .pdf", free: true },
+  { nameKey: "pdf_electro_q", url: "#", free: false },
+  { nameKey: "pdf_coord_n", url: "#", free: false }
+);
 
-var quizList = [
-{ name: "Demo Quiz: Coordination Compounds", url: "#", free: true },
-{ name: "Mock Test 01: Electrochemistry (20 Marks)", url: "#", free: false }
-];
+var quizList = new Array(
+  { nameKey: "quiz_demo", url: "#", free: true },
+  { nameKey: "quiz_mock1", url: "#", free: false }
+);
 
-var view = "home";
-var selClass = "";
+var view = "home", selClass = "", selChapKey = "";
 var box = document.getElementById("mainContainer");
 var backBtn = document.getElementById("backBtn");
 var crumb = document.getElementById("breadcrumb");
 
+function setActiveTab(tabId) {
+  var tabs = document.querySelectorAll(".nav-tab");
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove("active");
+  if (tabId) document.getElementById(tabId).classList.add("active");
+}
+
+function applyStaticTranslations() {
+  document.documentElement.lang = curLang;
+  document.getElementById("langSelect").value = curLang;
+  document.getElementById("bannerTag").textContent = t("bannerTag");
+  document.getElementById("bannerTitle").textContent = t("bannerTitle");
+  document.getElementById("bannerDesc").textContent = t("bannerDesc");
+  document.getElementById("searchInput").placeholder = t("searchPlaceholder");
+  document.getElementById("navHome").textContent = t("navHome");
+  document.getElementById("navPdf").textContent = t("navPdf");
+  document.getElementById("navQuiz").textContent = t("navQuiz");
+  document.getElementById("navStore").textContent = t("navStore");
+  document.getElementById("modalTitle").textContent = t("modalTitle");
+  document.getElementById("modalDesc").textContent = t("modalDesc");
+  document.getElementById("waBuyBtn").textContent = t("waBtn");
+  document.getElementById("passLabel").textContent = t("passLabel");
+  document.getElementById("secretCodeInput").placeholder = t("passPlaceholder");
+  document.getElementById("passBtn").textContent = t("passBtn");
+  document.getElementById("closeBtn").textContent = t("closeBtn");
+  updateStatus();
+}
+
+function changeLanguage(lang) {
+  curLang = lang;
+  localStorage.setItem("eleptron_lang", lang);
+  applyStaticTranslations();
+  if (view === "home") showHome();
+  else if (view === "classes") showClasses();
+  else if (view === "chapters") showChapters(selClass);
+  else if (view === "models") showModels(selChapKey);
+  else if (view === "pdf") showMaterials();
+  else if (view === "quiz") showQuizzes();
+  else if (view === "search") searchModels();
+}
+
 function updateStatus() {
-var pill = document.getElementById("sessionStatus");
-var t = localStorage.getItem("eleptron_24h_time");
-if (!t) { pill.textContent = "Free Mode"; return; }
-if (t === "owner") { pill.textContent = "Admin Mode"; return; }
-var hrs = Math.ceil((24 * 60 * 60 * 1000 - (new Date().getTime() - parseInt(t))) / (1000 * 60 * 60));
-pill.textContent = "PRO (" + hrs + "h left)";
+  var pill = document.getElementById("sessionStatus");
+  var st = localStorage.getItem("eleptron_24h_time");
+  if (!st) { pill.textContent = t("freeMode"); return; }
+  if (st === "owner") { pill.textContent = t("adminMode"); return; }
+  var hrs = Math.ceil((86400000 - (new Date().getTime() - parseInt(st))) / 3600000);
+  pill.textContent = t("proLeft").replace("{h}", hrs);
 }
 
 function makeRow(badgeText, titleText, rightObj, clickFn) {
-var row = document.createElement("div");
-row.className = "menu-item";
-var left = document.createElement("div");
-left.className = "item-left";
-var badge = document.createElement("span");
-badge.className = "badge";
-badge.textContent = badgeText;
-var title = document.createElement("span");
-title.textContent = titleText;
-left.appendChild(badge);
-left.appendChild(title);
-row.appendChild(left);
-if (rightObj) {
-var right = document.createElement("span");
-right.className = rightObj.cls;
-right.textContent = rightObj.txt;
-row.appendChild(right);
-}
-row.onclick = clickFn;
-box.appendChild(row);
+  var row = document.createElement("div"); row.className = "menu-item";
+  var left = document.createElement("div"); left.className = "item-left";
+  var badge = document.createElement("span"); badge.className = "badge"; badge.textContent = badgeText;
+  var title = document.createElement("span"); title.textContent = titleText;
+  left.appendChild(badge); left.appendChild(title); row.appendChild(left);
+  if (rightObj) {
+    var right = document.createElement("span"); right.className = rightObj.cls; right.textContent = rightObj.txt;
+    row.appendChild(right);
+  }
+  row.onclick = clickFn; box.appendChild(row);
 }
 
 function showHome() {
-view = "home";
-backBtn.style.display = "none";
-crumb.textContent = "হোম মেনু";
-box.innerHTML = "";
-makeRow("3D", "3D Chemistry Lab (Class 11 & 12)", { cls: "tag-free", txt: "12 MODELS" }, function() { showClasses(); });
-makeRow("PDF", "সিলেবাস ও প্রশ্ন-উত্তর (PDF)", null, function() { showMaterials(); });
-makeRow("MCQ", "অনলাইন কুইজ টেস্ট (Quiz)", null, function() { showQuizzes(); });
+  view = "home"; setActiveTab("navHome"); backBtn.style.display = "none"; crumb.textContent = t("homeCrumb"); box.innerHTML = "";
+  makeRow("3D", t("homeLab"), { cls: "tag-free", txt: t("modelsTag") }, function() { showClasses(); });
+  makeRow("PDF", t("homePdf"), null, function() { showMaterials(); });
+  makeRow("MCQ", t("homeQuiz"), null, function() { showQuizzes(); });
 }
 
 function showClasses() {
-view = "classes";
-backBtn.style.display = "inline-block";
-crumb.textContent = "শ্রেণি নির্বাচন করুন";
-box.innerHTML = "";
-makeRow("XII", "দ্বাদশ শ্রেণি (Class 12)", { cls: "tag-free", txt: "12 MODELS" }, function() { showChapters("Class 12"); });
-makeRow("XI", "একাদশ শ্রেণি (Class 11)", { cls: "tag-soon", txt: "SOON" }, function() { alert("একাদশ শ্রেণির 3D মডেল শীঘ্রই যুক্ত করা হচ্ছে!"); });
+  view = "classes"; setActiveTab("navHome"); backBtn.style.display = "inline-block"; crumb.textContent = t("selectClassCrumb"); box.innerHTML = "";
+  makeRow("XII", t("class12Title"), { cls: "tag-free", txt: t("modelsTag") }, function() { showChapters("Class 12"); });
+  makeRow("XI", t("class11Title"), { cls: "tag-soon", txt: t("soonTag") }, function() { alert(t("soonAlert")); });
 }
 
 function showChapters(c) {
-view = "chapters";
-selClass = c;
-backBtn.style.display = "inline-block";
-crumb.textContent = "দ্বাদশ শ্রেণি - অধ্যায়সমূহ";
-box.innerHTML = "";
-var list = [];
-for (var i = 0; i < allModels.length; i++) {
-if (allModels[i].cls === c && list.indexOf(allModels[i].chap) === -1) {
-list.push(allModels[i].chap);
-}
-}
-for (var j = 0; j < list.length; j++) {
-(function(chapName, idx) {
-makeRow("0" + (idx + 1), chapName, null, function() { showModels(chapName); });
-})(list[j], j);
-}
+  view = "chapters"; selClass = c; setActiveTab("navHome"); backBtn.style.display = "inline-block"; crumb.textContent = t("class12ChapCrumb"); box.innerHTML = "";
+  var list = new Array();
+  for (var i = 0; i < allModels.length; i++) {
+    if (allModels[i].cls === c && list.indexOf(allModels[i].chapKey) === -1) list.push(allModels[i].chapKey);
+  }
+  for (var j = 0; j < list.length; j++) {
+    (function(cKey, idx) { makeRow("0" + (idx + 1), t(cKey), null, function() { showModels(cKey); }); })(list[j], j);
+  }
 }
 
-function showModels(ch) {
-view = "models";
-backBtn.style.display = "inline-block";
-crumb.textContent = ch;
-var filtered = allModels.filter(function(m) { return m.cls === selClass && m.chap === ch; });
-renderItems(filtered);
+function showModels(cKey) {
+  view = "models"; selChapKey = cKey; setActiveTab("navHome"); backBtn.style.display = "inline-block"; crumb.textContent = t(cKey);
+  renderItems(allModels.filter(function(m) { return m.cls === selClass && m.chapKey === cKey; }));
 }
 
-function showMaterials() {
-view = "pdf";
-backBtn.style.display = "inline-block";
-crumb.textContent = "সিলেবাস ও সাজেশন PDF";
-renderItems(pdfList);
-}
-
-function showQuizzes() {
-view = "quiz";
-backBtn.style.display = "inline-block";
-crumb.textContent = "অনলাইন মক টেস্ট ও কুইজ";
-renderItems(quizList);
-}
+function showMaterials() { view = "pdf"; setActiveTab("navPdf"); backBtn.style.display = "inline-block"; crumb.textContent = t("pdfCrumb"); renderItems(pdfList); }
+function showQuizzes() { view = "quiz"; setActiveTab("navQuiz"); backBtn.style.display = "inline-block"; crumb.textContent = t("quizCrumb"); renderItems(quizList); }
 
 function renderItems(arr) {
-box.innerHTML = "";
-for (var i = 0; i < arr.length; i++) {
-(function(item, idx) {
-var num = (idx + 1 < 10 ? "0" : "") + (idx + 1);
-var unlocked = item.free || isPro;
-var tag = unlocked ? { cls: "tag-free", txt: "OPEN" } : { cls: "tag-pro", txt: "PRO" };
-makeRow(num, item.name, tag, function() {
-if (unlocked) {
-if (item.url === "#") { alert("এই ফাইলটি শীঘ্রই আপলোড করা হবে!"); }
-else { window.location.href = item.url; }
-} else {
-openModal(item.name);
-}
-});
-})(arr[i], i);
-}
+  box.innerHTML = "";
+  for (var i = 0; i < arr.length; i++) {
+    (function(item, idx) {
+      var num = (idx + 1 < 10 ? "0" : "") + (idx + 1);
+      var displayName = item.nameKey ? t(item.nameKey) : item.name;
+      var unlocked = item.free || isPro;
+      var tag = unlocked ? { cls: "tag-free", txt: t("openTag") } : { cls: "tag-pro", txt: t("proTag") };
+      makeRow(num, displayName, tag, function() {
+        if (unlocked) {
+          if (item.url === "#") alert(t("fileSoonAlert"));
+          else window.location.href = item.url;
+        } else openModal(displayName);
+      });
+    })(arr[i], i);
+  }
 }
 
 function verifyCode() {
-var code = document.getElementById("secretCodeInput").value.trim();
-if (code === DAILY_PASS) {
-localStorage.setItem("eleptron_24h_time", new Date().getTime());
-isPro = true;
-updateStatus();
-closeModal();
-alert("সফল! আগামী ২৪ ঘণ্টার জন্য সমস্ত প্রিমিয়াম কনটেন্ট আনলক করা হলো।");
-showHome();
-} else if (code === OWNER_PASS) {
-localStorage.setItem("eleptron_24h_time", "owner");
-isPro = true;
-updateStatus();
-closeModal();
-alert("অ্যাডমিন মোড চালু হয়েছে! সারাজীবনের জন্য সব আনলক করা হলো।");
-showHome();
-} else {
-alert("ভুল পাসওয়ার্ড! সঠিক পাসওয়ার্ডের জন্য যোগাযোগ করুন।");
-}
+  var code = document.getElementById("secretCodeInput").value.trim();
+  if (code === DAILY_PASS) {
+    localStorage.setItem("eleptron_24h_time", new Date().getTime()); isPro = true; updateStatus(); closeModal(); alert(t("success24h")); changeLanguage(curLang);
+  } else if (code === OWNER_PASS) {
+    localStorage.setItem("eleptron_24h_time", "owner"); isPro = true; updateStatus(); closeModal(); alert(t("successAdmin")); changeLanguage(curLang);
+  } else alert(t("wrongPass"));
 }
 
 function goBack() {
-document.getElementById("searchInput").value = "";
-if (view === "models") { showChapters(selClass); }
-else if (view === "chapters") { showClasses(); }
-else { showHome(); }
+  document.getElementById("searchInput").value = "";
+  if (view === "models") showChapters(selClass);
+  else if (view === "chapters") showClasses();
+  else showHome();
 }
 
 function searchModels() {
-var q = document.getElementById("searchInput").value.toLowerCase().trim();
-if (q === "") { showHome(); return; }
-backBtn.style.display = "inline-block";
-view = "search";
-crumb.textContent = "সার্চ রেজাল্ট";
-var res = allModels.filter(function(m) {
-return m.name.toLowerCase().indexOf(q) !== -1 || m.chap.toLowerCase().indexOf(q) !== -1;
-});
-renderItems(res);
+  var q = document.getElementById("searchInput").value.toLowerCase().trim();
+  if (q === "") { showHome(); return; }
+  backBtn.style.display = "inline-block"; view = "search"; crumb.textContent = t("searchCrumb");
+  renderItems(allModels.filter(function(m) {
+    return m.name.toLowerCase().indexOf(q) !== -1 || t(m.chapKey).toLowerCase().indexOf(q) !== -1;
+  }));
 }
 
-function openModal(title) {
-document.getElementById("modalModelName").textContent = title;
-document.getElementById("proModal").style.display = "flex";
+function openModal(titleKeyOrText) {
+  var display = (titleKeyOrText === "full_pack") ? t("fullPack") : (titleKeyOrText === "course_sub") ? t("courseSub") : titleKeyOrText;
+  document.getElementById("modalModelName").textContent = display;
+  document.getElementById("proModal").style.display = "flex";
 }
 
-function closeModal() {
-document.getElementById("proModal").style.display = "none";
-}
+function closeModal() { document.getElementById("proModal").style.display = "none"; }
 
-updateStatus();
+applyStaticTranslations();
 showHome();
 </script>
 </body>
 </html>
+
