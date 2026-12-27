@@ -1,142 +1,187 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eleptron - 3D Chemistry</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #0b111e;
-            color: #ffffff;
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-        .header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-        .header h1 {
-            color: #38bdf8;
-            font-size: 28px;
-            margin: 0 0 8px 0;
-        }
-        .header p {
-            color: #94a3b8;
-            font-size: 14px;
-            margin: 0;
-        }
-        .search-box {
-            width: 100%;
-            max-width: 450px;
-            margin-bottom: 20px;
-            position: relative;
-        }
-        .search-box input {
-            width: 100%;
-            padding: 14px 18px;
-            border-radius: 12px;
-            border: 1px solid #334155;
-            background-color: #1e293b;
-            color: #ffffff;
-            font-size: 16px;
-            box-sizing: border-box;
-            outline: none;
-            transition: border-color 0.3s;
-        }
-        .search-box input:focus {
-            border-color: #38bdf8;
-        }
-        .menu-list {
-            width: 100%;
-            max-width: 450px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .menu-item {
-            display: flex;
-            align-items: center;
-            background: linear-gradient(145deg, #162032, #1e293b);
-            border: 1px solid #2d3748;
-            padding: 15px 18px;
-            border-radius: 12px;
-            text-decoration: none;
-            color: #38bdf8;
-            font-weight: 600;
-            font-size: 16px;
-            transition: transform 0.2s, border-color 0.2s;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
-        }
-        .menu-item:active {
-            transform: scale(0.98);
-            border-color: #38bdf8;
-        }
-        .badge {
-            background-color: #0284c7;
-            color: #ffffff;
-            padding: 4px 10px;
-            border-radius: 8px;
-            font-size: 13px;
-            margin-right: 12px;
-        }
-        .no-result {
-            display: none;
-            text-align: center;
-            color: #94a3b8;
-            margin-top: 20px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eleptron - 3D Chemistry</title>
+<style>
+body { font-family: sans-serif; background-color: #0b111e; color: #ffffff; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+.header { text-align: center; margin-bottom: 20px; }
+.header h1 { color: #38bdf8; font-size: 28px; margin: 0 0 8px 0; }
+.header p { color: #94a3b8; font-size: 14px; margin: 0; }
+.search-box { width: 100%; max-width: 450px; margin-bottom: 18px; }
+.search-box input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #334155; background-color: #1e293b; color: #ffffff; font-size: 16px; box-sizing: border-box; outline: none; }
+.nav-bar { width: 100%; max-width: 450px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+.back-btn { background-color: #1e293b; color: #38bdf8; border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; display: none; }
+.breadcrumb { color: #94a3b8; font-size: 14px; font-weight: bold; }
+.menu-list { width: 100%; max-width: 450px; display: flex; flex-direction: column; gap: 12px; }
+.menu-item { display: flex; align-items: center; justify-content: space-between; background: #162032; border: 1px solid #2d3748; padding: 16px 18px; border-radius: 12px; color: #38bdf8; font-weight: bold; font-size: 16px; cursor: pointer; }
+.item-left { display: flex; align-items: center; }
+.badge { background-color: #0284c7; color: #ffffff; padding: 4px 10px; border-radius: 8px; font-size: 13px; margin-right: 12px; }
+.tag-free { background-color: #059669; color: #ffffff; padding: 3px 8px; border-radius: 6px; font-size: 11px; }
+.tag-pro { background-color: #d97706; color: #ffffff; padding: 3px 8px; border-radius: 6px; font-size: 11px; }
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; z-index: 1000; padding: 20px; box-sizing: border-box; }
+.modal-box { background: #1e293b; border: 1px solid #38bdf8; border-radius: 16px; padding: 24px; max-width: 360px; width: 100%; text-align: center; }
+.modal-box h2 { color: #38bdf8; margin-top: 0; }
+.modal-box p { color: #cbd5e1; font-size: 14px; line-height: 1.5; }
+.unlock-btn { display: block; width: 100%; background: #0284c7; color: #ffffff; padding: 12px; border-radius: 10px; font-size: 16px; font-weight: bold; margin-top: 15px; text-decoration: none; box-sizing: border-box; }
+.close-btn { background: transparent; color: #94a3b8; border: none; margin-top: 12px; font-size: 14px; cursor: pointer; }
+</style>
 </head>
 <body>
 
-    <div class="header">
-        <h1>🧪 Eleptron</h1>
-        <p>যেকোনো একটি 3D মডেল বা টপিক বেছে নিন</p>
-    </div>
+<div class="header">
+<h1>Eleptron</h1>
+<p>Class 11 & 12 3D Chemistry Lab</p>
+</div>
 
-    <div class="search-box">
-        <input type="text" id="searchInput" onkeyup="filterModels()" placeholder="🔍 মডেলের নাম লিখে সার্চ করুন...">
-    </div>
+<div class="search-box">
+<input type="text" id="searchInput" onkeyup="searchModels()" placeholder="মডেলের নাম লিখে সার্চ করুন...">
+</div>
 
-    <div class="menu-list" id="modelList">
-        <a href="cisplatin.html" class="menu-item"><span class="badge">01</span> Cisplatin 3D Model</a>
-        <a href="m cisplatin-v3.html" class="menu-item"><span class="badge">02</span> Cisplatin v3</a>
-        <a href="transplatin-v3.html" class="menu-item"><span class="badge">03</span> Transplatin v3</a>
-        <a href="daniell_cell_3d.html" class="menu-item"><span class="badge">04</span> Daniell Cell 3D</a>
-        <a href="lithium_ion_battery_3d.html" class="menu-item"><span class="badge">05</span> Lithium Ion Battery 3D</a>
-        <a href="inverter_lead_battery_3d.html" class="menu-item"><span class="badge">06</span> Inverter Lead Battery 3D</a>
-        <a href="bacon_fuel_cell_3d.html" class="menu-item"><span class="badge">07</span> Bacon Fuel Cell 3D</a>
-        <a href="tetrahedral-zn-nh3-cl2.html" class="menu-item"><span class="badge">08</span> Tetrahedral [Zn(NH3)2Cl2]</a>
-        <a href="Tetrahedral-ForceSlice-3D.html" class="menu-item"><span class="badge">09</span> Tetrahedral ForceSlice 3D</a>
-        <a href="SquarePlanar-Slice-3D-v2.html" class="menu-item"><span class="badge">10</span> Square Planar Slice 3D</a>
-        <a href="MABCD_3D_Slice_Cutting.html" class="menu-item"><span class="badge">11</span> MABCD 3D Slice Cutting</a>
-        <a href="MABCD_3D_Slice_Cutting_v4.html" class="menu-item"><span class="badge">12</span> MABCD 3D Slice Cutting v4</a>
-    </div>
+<div class="nav-bar">
+<button class="back-btn" id="backBtn" onclick="goBack()">পেছনে যান</button>
+<span class="breadcrumb" id="breadcrumb">শ্রেণি নির্বাচন করুন</span>
+</div>
 
-    <div class="no-result" id="noResult">কোনো মডেল খুঁজে পাওয়া যায়নি।</div>
+<div class="menu-list" id="mainContainer"></div>
 
-    <script>
-        function filterModels() {
-            let input = document.getElementById('searchInput').value.toLowerCase();
-            let items = document.getElementsByClassName('menu-item');
-            let hasVisible = false;
+<div class="modal-overlay" id="proModal">
+<div class="modal-box">
+<h2>Pro 3D মডেল</h2>
+<p id="modalModelName" style="font-weight:bold; color:#fff;"></p>
+<p>একাদশ ও দ্বাদশ শ্রেণির সমস্ত প্রিমিয়াম 3D মডেল আনলক করতে Eleptron Pro প্যাক নিন (মাত্র ₹৯৯)।</p>
+<a href="https://wa.me" target="_blank" class="unlock-btn">আনলক করুন (₹৯৯)</a>
+<button class="close-btn" onclick="closeModal()">বন্ধ করুন</button>
+</div>
+</div>
 
-            for (let i = 0; i < items.length; i++) {
-                let text = items[i].textContent.toLowerCase();
-                if (text.includes(input)) {
-                    items[i].style.display = "flex";
-                    hasVisible = true;
-                } else {
-                    items[i].style.display = "none";
-                }
-            }
-            document.getElementById('noResult').style.display = hasVisible ? "none" : "block";
-        }
-    </script>
+<script>
+var allModels = [
+{ name: "Tetrahedral ForceSlice 3D", cls: "Class 11", chap: "রাসায়নিক বন্ধন (Chemical Bonding)", url: "Tetrahedral-ForceSlice-3D.html", free: true },
+{ name: "Square Planar Slice 3D", cls: "Class 11", chap: "রাসায়নিক বন্ধন (Chemical Bonding)", url: "SquarePlanar-Slice-3D-v2.html", free: false },
+{ name: "Cisplatin 3D Model", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "cisplatin.html", free: true },
+{ name: "Cisplatin v3", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "m cisplatin-v3.html", free: false },
+{ name: "Transplatin v3", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "transplatin-v3.html", free: false },
+{ name: "Tetrahedral [Zn(NH3)2Cl2]", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "tetrahedral-zn-nh3-cl2.html", free: true },
+{ name: "MABCD 3D Slice Cutting", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "MABCD_3D_Slice_Cutting.html", free: false },
+{ name: "MABCD 3D Slice Cutting v4", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "MABCD_3D_Slice_Cutting_v4.html", free: false },
+{ name: "Daniell Cell 3D", cls: "Class 12", chap: "তড়িৎরসায়ন (Electrochemistry)", url: "daniell_cell_3d.html", free: true },
+{ name: "Lithium Ion Battery 3D", cls: "Class 12", chap: "তড়িৎরসায়ন (Electrochemistry)", url: "lithium_ion_battery_3d.html", free: false },
+{ name: "Inverter Lead Battery 3D", cls: "Class 12", chap: "তড়িৎরসায়ন (Electrochemistry)", url: "inverter_lead_battery_3d.html", free: false },
+{ name: "Bacon Fuel Cell 3D", cls: "Class 12", chap: "তড়িৎরসায়ন (Electrochemistry)", url: "bacon_fuel_cell_3d.html", free: false }
+];
 
+var view = "classes";
+var selClass = "";
+var box = document.getElementById("mainContainer");
+var backBtn = document.getElementById("backBtn");
+var crumb = document.getElementById("breadcrumb");
+
+function makeRow(badgeText, titleText, rightHtml, clickFn) {
+var row = document.createElement("div");
+row.className = "menu-item";
+var left = document.createElement("div");
+left.className = "item-left";
+var badge = document.createElement("span");
+badge.className = "badge";
+badge.textContent = badgeText;
+var title = document.createElement("span");
+title.textContent = titleText;
+left.appendChild(badge);
+left.appendChild(title);
+row.appendChild(left);
+if (rightHtml) {
+var right = document.createElement("span");
+right.className = rightHtml.cls;
+right.textContent = rightHtml.txt;
+row.appendChild(right);
+}
+row.onclick = clickFn;
+box.appendChild(row);
+}
+
+function showClasses() {
+view = "classes";
+backBtn.style.display = "none";
+crumb.textContent = "শ্রেণি নির্বাচন করুন";
+box.innerHTML = "";
+makeRow("XI", "একাদশ শ্রেণি (Class 11)", null, function() { showChapters("Class 11"); });
+makeRow("XII", "দ্বাদশ শ্রেণি (Class 12)", null, function() { showChapters("Class 12"); });
+}
+
+function showChapters(c) {
+view = "chapters";
+selClass = c;
+backBtn.style.display = "inline-block";
+crumb.textContent = c === "Class 11" ? "একাদশ শ্রেণি - অধ্যায়" : "দ্বাদশ শ্রেণি - অধ্যায়";
+box.innerHTML = "";
+var list = [];
+for (var i = 0; i < allModels.length; i++) {
+if (allModels[i].cls === c && list.indexOf(allModels[i].chap) === -1) {
+list.push(allModels[i].chap);
+}
+}
+for (var j = 0; j < list.length; j++) {
+(function(chapName, idx) {
+makeRow("0" + (idx + 1), chapName, null, function() { showModels(chapName); });
+})(list[j], j);
+}
+}
+
+function showModels(ch) {
+view = "models";
+backBtn.style.display = "inline-block";
+crumb.textContent = ch;
+var filtered = allModels.filter(function(m) { return m.cls === selClass && m.chap === ch; });
+renderList(filtered);
+}
+
+function renderList(arr) {
+box.innerHTML = "";
+if (arr.length === 0) {
+box.textContent = "কোনো মডেল পাওয়া যায়নি।";
+return;
+}
+for (var i = 0; i < arr.length; i++) {
+(function(m, idx) {
+var num = (idx + 1 < 10 ? "0" : "") + (idx + 1);
+var tag = m.free ? { cls: "tag-free", txt: "FREE" } : { cls: "tag-pro", txt: "PRO" };
+makeRow(num, m.name, tag, function() {
+if (m.free) {
+window.location.href = m.url;
+} else {
+document.getElementById("modalModelName").textContent = m.name;
+document.getElementById("proModal").style.display = "flex";
+}
+});
+})(arr[i], i);
+}
+}
+
+function goBack() {
+document.getElementById("searchInput").value = "";
+if (view === "models") { showChapters(selClass); }
+else if (view === "chapters") { showClasses(); }
+}
+
+function searchModels() {
+var q = document.getElementById("searchInput").value.toLowerCase().trim();
+if (q === "") { showClasses(); return; }
+backBtn.style.display = "inline-block";
+view = "models";
+crumb.textContent = "সার্চ রেজাল্ট";
+var res = allModels.filter(function(m) {
+return m.name.toLowerCase().indexOf(q) !== -1 || m.chap.toLowerCase().indexOf(q) !== -1;
+});
+renderList(res);
+}
+
+function closeModal() {
+document.getElementById("proModal").style.display = "none";
+}
+
+showClasses();
+</script>
 </body>
 </html>
