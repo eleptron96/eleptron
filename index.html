@@ -3,81 +3,110 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Eleptron - 3D Chemistry</title>
+<title>Eleptron - 3D Chemistry Lab</title>
 <style>
-body { font-family: sans-serif; background-color: #0b111e; color: #ffffff; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
-.header { text-align: center; margin-bottom: 20px; }
-.header h1 { color: #38bdf8; font-size: 28px; margin: 0 0 8px 0; }
-.header p { color: #94a3b8; font-size: 14px; margin: 0; }
-.search-box { width: 100%; max-width: 450px; margin-bottom: 18px; }
-.search-box input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #334155; background-color: #1e293b; color: #ffffff; font-size: 16px; box-sizing: border-box; outline: none; }
-.nav-bar { width: 100%; max-width: 450px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
-.back-btn { background-color: #1e293b; color: #38bdf8; border: 1px solid #334155; padding: 8px 14px; border-radius: 8px; font-size: 14px; font-weight: bold; cursor: pointer; display: none; }
+body { font-family: sans-serif; background-color: #0b111e; color: #ffffff; margin: 0; padding: 16px 16px 80px 16px; display: flex; flex-direction: column; align-items: center; }
+.header { width: 100%; max-width: 450px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.header h1 { color: #38bdf8; font-size: 24px; margin: 0; }
+.status-pill { background: #1e293b; border: 1px solid #334155; color: #38bdf8; padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; }
+.banner { width: 100%; max-width: 450px; background: linear-gradient(135deg, #0284c7, #1d4ed8); border-radius: 14px; padding: 16px; box-sizing: border-box; margin-bottom: 16px; cursor: pointer; }
+.banner-tag { background: #facc15; color: #000; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 6px; display: inline-block; margin-bottom: 6px; }
+.banner h2 { margin: 0 0 4px 0; font-size: 18px; color: #fff; }
+.banner p { margin: 0; font-size: 12px; color: #e0f2fe; }
+.search-box { width: 100%; max-width: 450px; margin-bottom: 14px; }
+.search-box input { width: 100%; padding: 12px 15px; border-radius: 10px; border: 1px solid #334155; background-color: #1e293b; color: #ffffff; font-size: 15px; box-sizing: border-box; outline: none; }
+.nav-bar { width: 100%; max-width: 450px; display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.back-btn { background-color: #1e293b; color: #38bdf8; border: 1px solid #334155; padding: 6px 14px; border-radius: 8px; font-size: 18px; font-weight: bold; cursor: pointer; display: none; line-height: 1; }
 .breadcrumb { color: #94a3b8; font-size: 14px; font-weight: bold; }
-.menu-list { width: 100%; max-width: 450px; display: flex; flex-direction: column; gap: 12px; }
-.menu-item { display: flex; align-items: center; justify-content: space-between; background: #162032; border: 1px solid #2d3748; padding: 16px 18px; border-radius: 12px; color: #38bdf8; font-weight: bold; font-size: 16px; cursor: pointer; }
+.menu-list { width: 100%; max-width: 450px; display: flex; flex-direction: column; gap: 10px; }
+.menu-item { display: flex; align-items: center; justify-content: space-between; background: #162032; border: 1px solid #2d3748; padding: 15px 16px; border-radius: 12px; color: #38bdf8; font-weight: bold; font-size: 15px; cursor: pointer; }
 .item-left { display: flex; align-items: center; }
-.badge { background-color: #0284c7; color: #ffffff; padding: 4px 10px; border-radius: 8px; font-size: 13px; margin-right: 12px; }
+.badge { background-color: #0284c7; color: #ffffff; padding: 4px 9px; border-radius: 8px; font-size: 12px; margin-right: 12px; }
 .tag-free { background-color: #059669; color: #ffffff; padding: 3px 8px; border-radius: 6px; font-size: 11px; }
 .tag-pro { background-color: #d97706; color: #ffffff; padding: 3px 8px; border-radius: 6px; font-size: 11px; }
+.tag-soon { background-color: #475569; color: #e2e8f0; padding: 3px 8px; border-radius: 6px; font-size: 11px; }
+.bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #1e293b; border-top: 1px solid #334155; display: flex; justify-content: space-around; padding: 12px 0; z-index: 900; }
+.nav-tab { color: #94a3b8; text-align: center; font-size: 12px; font-weight: bold; cursor: pointer; }
+.nav-tab.active { color: #38bdf8; }
 .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; z-index: 1000; padding: 20px; box-sizing: border-box; }
 .modal-box { background: #1e293b; border: 1px solid #38bdf8; border-radius: 16px; padding: 22px; max-width: 360px; width: 100%; text-align: center; }
-.modal-box h2 { color: #38bdf8; margin-top: 0; font-size: 20px; }
-.modal-box p { color: #cbd5e1; font-size: 14px; line-height: 1.5; }
-.unlock-btn { display: block; width: 100%; background: #0284c7; color: #ffffff; padding: 12px; border-radius: 10px; font-size: 15px; font-weight: bold; margin-top: 12px; text-decoration: none; box-sizing: border-box; border: none; cursor: pointer; }
-.pass-box { margin-top: 16px; padding-top: 14px; border-top: 1px solid #334155; }
+.modal-box h2 { color: #38bdf8; margin-top: 0; font-size: 19px; }
+.modal-box p { color: #cbd5e1; font-size: 13px; line-height: 1.5; }
+.unlock-btn { display: block; width: 100%; background: #0284c7; color: #ffffff; padding: 11px; border-radius: 10px; font-size: 14px; font-weight: bold; margin-top: 10px; text-decoration: none; box-sizing: border-box; }
+.pass-box { margin-top: 14px; padding-top: 12px; border-top: 1px solid #334155; }
 .pass-box input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 15px; text-align: center; box-sizing: border-box; }
-.pass-btn { background: #059669; color: #fff; border: none; padding: 10px; width: 100%; border-radius: 8px; font-weight: bold; margin-top: 8px; cursor: pointer; font-size: 15px; }
-.close-btn { background: transparent; color: #94a3b8; border: none; margin-top: 14px; font-size: 14px; cursor: pointer; }
+.pass-btn { background: #059669; color: #fff; border: none; padding: 10px; width: 100%; border-radius: 8px; font-weight: bold; margin-top: 8px; cursor: pointer; font-size: 14px; }
+.close-btn { background: transparent; color: #94a3b8; border: none; margin-top: 12px; font-size: 13px; cursor: pointer; }
 </style>
 </head>
 <body>
 
 <div class="header">
 <h1>Eleptron</h1>
-<p>Class 11 & 12 3D Chemistry Lab</p>
+<span class="status-pill" id="sessionStatus">Free Mode</span>
+</div>
+
+<div class="banner" onclick="openModal('Eleptron Full Course Pack')">
+<span class="banner-tag">EXAM SPECIAL 50% OFF</span>
+<h2>Class 11 & 12 3D Chemistry</h2>
+<p>সমস্ত 3D মডেল + সাজেশন PDF + মক টেস্ট মাত্র ₹১৯৯ (ক্লিক করুন)</p>
 </div>
 
 <div class="search-box">
-<input type="text" id="searchInput" onkeyup="searchModels()" placeholder="মডেলের নাম লিখে সার্চ করুন...">
+<input type="text" id="searchInput" onkeyup="searchModels()" placeholder="3D মডেল বা নোটস খুঁজুন...">
 </div>
 
 <div class="nav-bar">
-<button class="back-btn" id="backBtn" onclick="goBack()">পেছনে যান</button>
-<span class="breadcrumb" id="breadcrumb">শ্রেণি নির্বাচন করুন</span>
+<button class="back-btn" id="backBtn" onclick="goBack()">←</button>
+<span class="breadcrumb" id="breadcrumb">হোম মেনু</span>
 </div>
 
 <div class="menu-list" id="mainContainer"></div>
 
-<div class="modal-overlay" id="proModal">
-<div class="modal-box">
-<h2>Pro 3D মডেল</h2>
-<p id="modalModelName" style="font-weight:bold; color:#fff;"></p>
-<p>সমস্ত প্রিমিয়াম 3D মডেল আনলক করতে Eleptron Pro প্যাক নিন (মাত্র ₹৯৯)।</p>
-<a href="https://wa.me" target="_blank" class="unlock-btn">WhatsApp-এ পেমেন্ট করুন (₹৯৯)</a>
-
-<div class="pass-box">
-<p style="font-size:13px; margin:0 0 8px 0; color:#94a3b8;">আনলক কোড থাকলে নিচে লিখুন:</p>
-<input type="text" id="secretCodeInput" placeholder="কোড লিখুন...">
-<button class="pass-btn" onclick="verifyCode()">সব মডেল আনলক করুন</button>
+<div class="bottom-nav">
+<div class="nav-tab active" onclick="showHome()">Home</div>
+<div class="nav-tab" onclick="showMaterials()">PDF & Syllabus</div>
+<div class="nav-tab" onclick="showQuizzes()">Quiz Test</div>
+<div class="nav-tab" onclick="openModal('Course Subscription')">Store (Pro)</div>
 </div>
 
+<div class="modal-overlay" id="proModal">
+<div class="modal-box">
+<h2>PRO মেম্বারশিপ আনলক</h2>
+<p id="modalModelName" style="font-weight:bold; color:#fff;"></p>
+<p>কোর্স কিনলে প্রতিটি লগইনে ২৪ ঘণ্টার জন্য সমস্ত 3D মডেল, PDF ও কুইজ আনলক থাকবে।</p>
+<a href="https://wa.me" target="_blank" class="unlock-btn">WhatsApp-এ কোর্স কিনুন (₹১৯৯)</a>
+<div class="pass-box">
+<p style="font-size:12px; margin:0 0 6px 0; color:#94a3b8;">পাসওয়ার্ড দিয়ে আনলক করুন:</p>
+<input type="text" id="secretCodeInput" placeholder="পাসওয়ার্ড লিখুন...">
+<button class="pass-btn" onclick="verifyCode()">আনলক করুন</button>
+</div>
 <button class="close-btn" onclick="closeModal()">বন্ধ করুন</button>
 </div>
 </div>
-
 <script>
-// আপনার গোপন পাসওয়ার্ড (এটি আপনি যেকোনো সময় বদলাতে পারবেন)
-var SECRET_CODE = "ELEPTRON2026";
-var isProUser = localStorage.getItem("eleptron_pro") === "yes";
+var DAILY_PASS = "CHEM24";
+var OWNER_PASS = "minnatul9692";
+
+function isUnlocked() {
+var loginTime = localStorage.getItem("eleptron_24h_time");
+if (!loginTime) return false;
+if (loginTime === "owner") return true;
+var now = new Date().getTime();
+if (now - parseInt(loginTime) < 24 * 60 * 60 * 1000) return true;
+localStorage.removeItem("eleptron_24h_time");
+return false;
+}
+
+var isPro = isUnlocked();
 
 var allModels = [
-{ name: "Tetrahedral ForceSlice 3D", cls: "Class 11", chap: "রাসায়নিক বন্ধন (Chemical Bonding)", url: "Tetrahedral-ForceSlice-3D.html", free: true },
-{ name: "Square Planar Slice 3D", cls: "Class 11", chap: "রাসায়নিক বন্ধন (Chemical Bonding)", url: "SquarePlanar-Slice-3D-v2.html", free: false },
 { name: "Cisplatin 3D Model", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "cisplatin.html", free: true },
 { name: "Cisplatin v3", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "m cisplatin-v3.html", free: false },
 { name: "Transplatin v3", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "transplatin-v3.html", free: false },
 { name: "Tetrahedral [Zn(NH3)2Cl2]", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "tetrahedral-zn-nh3-cl2.html", free: true },
+{ name: "Tetrahedral ForceSlice 3D", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "Tetrahedral-ForceSlice-3D.html", free: false },
+{ name: "Square Planar Slice 3D", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "SquarePlanar-Slice-3D-v2.html", free: false },
 { name: "MABCD 3D Slice Cutting", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "MABCD_3D_Slice_Cutting.html", free: false },
 { name: "MABCD 3D Slice Cutting v4", cls: "Class 12", chap: "সবর্গীয় যৌগ (Coordination Compounds)", url: "MABCD_3D_Slice_Cutting_v4.html", free: false },
 { name: "Daniell Cell 3D", cls: "Class 12", chap: "তড়িৎরসায়ন (Electrochemistry)", url: "daniell_cell_3d.html", free: true },
@@ -86,13 +115,34 @@ var allModels = [
 { name: "Bacon Fuel Cell 3D", cls: "Class 12", chap: "তড়িৎরসায়ন (Electrochemistry)", url: "bacon_fuel_cell_3d.html", free: false }
 ];
 
-var view = "classes";
+var pdfList = [
+{ name: "Class 12 New Chemistry Syllabus PDF", url: "#", free: true },
+{ name: "Class 11 New Chemistry Syllabus PDF", url: "#", free: true },
+{ name: "Electrochemistry Important Questions PDF", url: "#", free: false },
+{ name: "Coordination Compounds Notes PDF", url: "#", free: false }
+];
+
+var quizList = [
+{ name: "Demo Quiz: Coordination Compounds", url: "#", free: true },
+{ name: "Mock Test 01: Electrochemistry (20 Marks)", url: "#", free: false }
+];
+
+var view = "home";
 var selClass = "";
 var box = document.getElementById("mainContainer");
 var backBtn = document.getElementById("backBtn");
 var crumb = document.getElementById("breadcrumb");
 
-function makeRow(badgeText, titleText, rightHtml, clickFn) {
+function updateStatus() {
+var pill = document.getElementById("sessionStatus");
+var t = localStorage.getItem("eleptron_24h_time");
+if (!t) { pill.textContent = "Free Mode"; return; }
+if (t === "owner") { pill.textContent = "Admin Mode"; return; }
+var hrs = Math.ceil((24 * 60 * 60 * 1000 - (new Date().getTime() - parseInt(t))) / (1000 * 60 * 60));
+pill.textContent = "PRO (" + hrs + "h left)";
+}
+
+function makeRow(badgeText, titleText, rightObj, clickFn) {
 var row = document.createElement("div");
 row.className = "menu-item";
 var left = document.createElement("div");
@@ -105,30 +155,40 @@ title.textContent = titleText;
 left.appendChild(badge);
 left.appendChild(title);
 row.appendChild(left);
-if (rightHtml) {
+if (rightObj) {
 var right = document.createElement("span");
-right.className = rightHtml.cls;
-right.textContent = rightHtml.txt;
+right.className = rightObj.cls;
+right.textContent = rightObj.txt;
 row.appendChild(right);
 }
 row.onclick = clickFn;
 box.appendChild(row);
 }
 
+function showHome() {
+view = "home";
+backBtn.style.display = "none";
+crumb.textContent = "হোম মেনু";
+box.innerHTML = "";
+makeRow("3D", "3D Chemistry Lab (Class 11 & 12)", { cls: "tag-free", txt: "12 MODELS" }, function() { showClasses(); });
+makeRow("PDF", "সিলেবাস ও প্রশ্ন-উত্তর (PDF)", null, function() { showMaterials(); });
+makeRow("MCQ", "অনলাইন কুইজ টেস্ট (Quiz)", null, function() { showQuizzes(); });
+}
+
 function showClasses() {
 view = "classes";
-backBtn.style.display = "none";
-crumb.textContent = isProUser ? "PRO মেম্বার (সব আনলক করা)" : "শ্রেণি নির্বাচন করুন";
+backBtn.style.display = "inline-block";
+crumb.textContent = "শ্রেণি নির্বাচন করুন";
 box.innerHTML = "";
-makeRow("XI", "একাদশ শ্রেণি (Class 11)", null, function() { showChapters("Class 11"); });
-makeRow("XII", "দ্বাদশ শ্রেণি (Class 12)", null, function() { showChapters("Class 12"); });
+makeRow("XII", "দ্বাদশ শ্রেণি (Class 12)", { cls: "tag-free", txt: "12 MODELS" }, function() { showChapters("Class 12"); });
+makeRow("XI", "একাদশ শ্রেণি (Class 11)", { cls: "tag-soon", txt: "SOON" }, function() { alert("একাদশ শ্রেণির 3D মডেল শীঘ্রই যুক্ত করা হচ্ছে!"); });
 }
 
 function showChapters(c) {
 view = "chapters";
 selClass = c;
 backBtn.style.display = "inline-block";
-crumb.textContent = c === "Class 11" ? "একাদশ শ্রেণি - অধ্যায়" : "দ্বাদশ শ্রেণি - অধ্যায়";
+crumb.textContent = "দ্বাদশ শ্রেণি - অধ্যায়সমূহ";
 box.innerHTML = "";
 var list = [];
 for (var i = 0; i < allModels.length; i++) {
@@ -148,26 +208,36 @@ view = "models";
 backBtn.style.display = "inline-block";
 crumb.textContent = ch;
 var filtered = allModels.filter(function(m) { return m.cls === selClass && m.chap === ch; });
-renderList(filtered);
+renderItems(filtered);
 }
 
-function renderList(arr) {
-box.innerHTML = "";
-if (arr.length === 0) {
-box.textContent = "কোনো মডেল পাওয়া যায়নি।";
-return;
+function showMaterials() {
+view = "pdf";
+backBtn.style.display = "inline-block";
+crumb.textContent = "সিলেবাস ও সাজেশন PDF";
+renderItems(pdfList);
 }
+
+function showQuizzes() {
+view = "quiz";
+backBtn.style.display = "inline-block";
+crumb.textContent = "অনলাইন মক টেস্ট ও কুইজ";
+renderItems(quizList);
+}
+
+function renderItems(arr) {
+box.innerHTML = "";
 for (var i = 0; i < arr.length; i++) {
-(function(m, idx) {
+(function(item, idx) {
 var num = (idx + 1 < 10 ? "0" : "") + (idx + 1);
-var unlocked = m.free || isProUser;
+var unlocked = item.free || isPro;
 var tag = unlocked ? { cls: "tag-free", txt: "OPEN" } : { cls: "tag-pro", txt: "PRO" };
-makeRow(num, m.name, tag, function() {
+makeRow(num, item.name, tag, function() {
 if (unlocked) {
-window.location.href = m.url;
+if (item.url === "#") { alert("এই ফাইলটি শীঘ্রই আপলোড করা হবে!"); }
+else { window.location.href = item.url; }
 } else {
-document.getElementById("modalModelName").textContent = m.name;
-document.getElementById("proModal").style.display = "flex";
+openModal(item.name);
 }
 });
 })(arr[i], i);
@@ -175,15 +245,23 @@ document.getElementById("proModal").style.display = "flex";
 }
 
 function verifyCode() {
-var entered = document.getElementById("secretCodeInput").value.trim();
-if (entered === SECRET_CODE) {
-localStorage.setItem("eleptron_pro", "yes");
-isProUser = true;
+var code = document.getElementById("secretCodeInput").value.trim();
+if (code === DAILY_PASS) {
+localStorage.setItem("eleptron_24h_time", new Date().getTime());
+isPro = true;
+updateStatus();
 closeModal();
-alert("অভিনন্দন! আপনার অ্যাপের সমস্ত PRO মডেল আনলক হয়ে গেছে।");
-showClasses();
+alert("সফল! আগামী ২৪ ঘণ্টার জন্য সমস্ত প্রিমিয়াম কনটেন্ট আনলক করা হলো।");
+showHome();
+} else if (code === OWNER_PASS) {
+localStorage.setItem("eleptron_24h_time", "owner");
+isPro = true;
+updateStatus();
+closeModal();
+alert("অ্যাডমিন মোড চালু হয়েছে! সারাজীবনের জন্য সব আনলক করা হলো।");
+showHome();
 } else {
-alert("ভুল কোড! সঠিক কোডের জন্য যোগাযোগ করুন।");
+alert("ভুল পাসওয়ার্ড! সঠিক পাসওয়ার্ডের জন্য যোগাযোগ করুন।");
 }
 }
 
@@ -191,25 +269,32 @@ function goBack() {
 document.getElementById("searchInput").value = "";
 if (view === "models") { showChapters(selClass); }
 else if (view === "chapters") { showClasses(); }
+else { showHome(); }
 }
 
 function searchModels() {
 var q = document.getElementById("searchInput").value.toLowerCase().trim();
-if (q === "") { showClasses(); return; }
+if (q === "") { showHome(); return; }
 backBtn.style.display = "inline-block";
-view = "models";
+view = "search";
 crumb.textContent = "সার্চ রেজাল্ট";
 var res = allModels.filter(function(m) {
 return m.name.toLowerCase().indexOf(q) !== -1 || m.chap.toLowerCase().indexOf(q) !== -1;
 });
-renderList(res);
+renderItems(res);
+}
+
+function openModal(title) {
+document.getElementById("modalModelName").textContent = title;
+document.getElementById("proModal").style.display = "flex";
 }
 
 function closeModal() {
 document.getElementById("proModal").style.display = "none";
 }
 
-showClasses();
+updateStatus();
+showHome();
 </script>
 </body>
 </html>
