@@ -6,7 +6,7 @@
 <title>Eleptron - 3D Chemistry Lab</title>
 <style>
 body { font-family: sans-serif; background-color: #0b111e; color: #ffffff; margin: 0; padding: 16px 16px 80px 16px; display: flex; flex-direction: column; align-items: center; }
-.header { width: 100%; max-width: 450px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.header { width: 100%; max-width: 450px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-top: max(36px, env(safe-area-inset-top)) !important; }
 .header h1 { color: #38bdf8; font-size: 24px; margin: 0; }
 .header-right { display: flex; align-items: center; gap: 6px; }
 .lang-select { background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; border-radius: 8px; padding: 4px 6px; font-size: 11px; font-weight: bold; outline: none; cursor: pointer; }
@@ -39,7 +39,13 @@ body { font-family: sans-serif; background-color: #0b111e; color: #ffffff; margi
 .pass-box input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 15px; text-align: center; box-sizing: border-box; }
 .pass-btn { background: #059669; color: #fff; border: none; padding: 10px; width: 100%; border-radius: 8px; font-weight: bold; margin-top: 8px; cursor: pointer; font-size: 14px; }
 .close-btn { background: transparent; color: #94a3b8; border: none; margin-top: 12px; font-size: 13px; cursor: pointer; }
-  .header { padding-top: max(36px, env(safe-area-inset-top)) !important; }
+@keyframes epSpin1 { 0% { transform:rotate(30deg) rotateZ(0deg); } 100% { transform:rotate(30deg) rotateZ(360deg); } }
+@keyframes epSpin2 { 0% { transform:rotate(-30deg) rotateZ(0deg); } 100% { transform:rotate(-30deg) rotateZ(-360deg); } }
+@keyframes epSpin3 { 0% { transform:rotate(90deg) rotateZ(0deg); } 100% { transform:rotate(90deg) rotateZ(360deg); } }
+</style>
+</head>
+<body>
+
 <div class="header">
   <div style="display:flex; align-items:center; gap:18px;">
     <button type="button" onclick="openProfileDrawer()" style="background:#1e293b; border:1px solid #334155; color:#38bdf8; font-size:20px; padding:4px 10px; border-radius:8px; cursor:pointer; line-height:1;">☰</button>
@@ -56,50 +62,187 @@ body { font-family: sans-serif; background-color: #0b111e; color: #ffffff; margi
 
 <span class="status-pill" id="sessionStatus" style="position:fixed; bottom:58px; right:12px; z-index:899; box-shadow:0 4px 12px rgba(0,0,0,0.5);">Free Mode</span>
 
-<option value="en">English</option>
-<option value="hi">हिन्दी</option>
-</select>
-<span class="status-pill" id="sessionStatus">Free Mode</span>
-</div>
-</div>
-
 <div class="banner" onclick="openModal('full_pack')">
-<span class="banner-tag" id="bannerTag">EXAM SPECIAL 50% OFF</span>
-<h2 id="bannerTitle">Class 11 & 12 3D Chemistry</h2>
-<p id="bannerDesc">সমস্ত 3D মডেল + সাজেশন PDF + মক টেস্ট মাত্র ₹১৯৯ (ক্লিক করুন)</p>
+  <span class="banner-tag" id="bannerTag">EXAM SPECIAL 50% OFF</span>
+  <h2 id="bannerTitle">Class 11 & 12 3D Chemistry</h2>
+  <p id="bannerDesc">সমস্ত 3D মডেল + সাজেশন PDF + মক টেস্ট মাত্র ₹১৯৯ (ক্লিক করুন)</p>
 </div>
 
 <div class="search-box">
-<input type="text" id="searchInput" onkeyup="searchModels()" placeholder="3D মডেল বা নোটস খুঁজুন...">
+  <input type="text" id="searchInput" onkeyup="searchModels()" placeholder="3D মডেল বা নোটস খুঁজুন...">
 </div>
 
 <div class="nav-bar">
-<button class="back-btn" id="backBtn" onclick="goBack()">←</button>
-<span class="breadcrumb" id="breadcrumb">হোম মেনু</span>
+  <button class="back-btn" id="backBtn" onclick="goBack()">←</button>
+  <span class="breadcrumb" id="breadcrumb">হোম মেনু</span>
 </div>
 
 <div class="menu-list" id="mainContainer"></div>
 
 <div class="bottom-nav">
-<div class="nav-tab active" id="navHome" onclick="showHome()">হোম</div>
-<div class="nav-tab" id="navPdf" onclick="showMaterials()">PDF ও সিলেবাস</div>
-<div class="nav-tab" id="navQuiz" onclick="showQuizzes()">কুইজ টেস্ট</div>
-<div class="nav-tab" id="navStore" onclick="openModal('course_sub')">স্টোর (Pro)</div>
+  <div class="nav-tab active" id="navHome" onclick="showHome()">হোম</div>
+  <div class="nav-tab" id="navPdf" onclick="showMaterials()">PDF ও সিলেবাস</div>
+  <div class="nav-tab" id="navQuiz" onclick="showQuizzes()">কুইজ টেস্ট</div>
+  <div class="nav-tab" id="navStore" onclick="openModal('course_sub')">স্টোর (Pro)</div>
 </div>
 
 <div class="modal-overlay" id="proModal">
-<div class="modal-box">
-<h2 id="modalTitle">PRO মেম্বারশিপ আনলক</h2>
-<p id="modalModelName" style="font-weight:bold; color:#fff;"></p>
-<p id="modalDesc">কোর্স কিনলে প্রতিটি লগইনে ২৪ ঘণ্টার জন্য সমস্ত 3D মডেল, PDF ও কুইজ আনলক থাকবে।</p>
-<a href="https://wa.me/919933116212", target="_blank" class="unlock-btn" id="waBuyBtn">WhatsApp-এ কোর্স কিনুন (₹১৯৯)</a>
-<div class="pass-box">
-<p id="passLabel" style="font-size:12px; margin:0 0 6px 0; color:#94a3b8;">পাসওয়ার্ড দিয়ে আনলক করুন:</p>
-<input type="text" id="secretCodeInput" placeholder="পাসওয়ার্ড লিখুন...">
-<button class="pass-btn" id="passBtn" onclick="verifyCode()">আনলক করুন</button>
+  <div class="modal-box">
+    <h2 id="modalTitle">PRO মেম্বারশিপ আনলক</h2>
+    <p id="modalModelName" style="font-weight:bold; color:#fff;"></p>
+    <p id="modalDesc">কোর্স কিনলে প্রতিটি লগইনে ২৪ ঘণ্টার জন্য সমস্ত 3D মডেল, PDF ও কুইজ আনলক থাকবে।</p>
+    <a href="https://wa.me" target="_blank" class="unlock-btn" id="waBuyBtn">WhatsApp-এ কোর্স কিনুন (₹১৯৯)</a>
+    <div class="pass-box">
+      <p id="passLabel" style="font-size:12px; margin:0 0 6px 0; color:#94a3b8;">পাসওয়ার্ড দিয়ে আনলক করুন:</p>
+      <input type="text" id="secretCodeInput" placeholder="পাসওয়ার্ড লিখুন...">
+      <button class="pass-btn" id="passBtn" onclick="verifyCode()">আনলক করুন</button>
+    </div>
+    <button class="close-btn" id="closeBtn" onclick="closeModal()">বন্ধ করুন</button>
+  </div>
 </div>
-<button class="close-btn" id="closeBtn" onclick="closeModal()">বন্ধ করুন</button>
+
+<!-- LEFT PROFILE DRAWER -->
+<div id="ep-drawer-overlay" onclick="closeProfileDrawer()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:99995; backdrop-filter:blur(2px);"></div>
+
+<div id="ep-profile-drawer" style="position:fixed; top:0; left:-290px; width:275px; height:100%; background:#0f172a; border-right:1px solid #334155; z-index:99996; transition:left 0.3s ease; display:flex; flex-direction:column; justify-content:space-between; padding:45px 18px 25px; box-sizing:border-box; color:#f8fafc;">
+  <div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+      <span style="color:#38bdf8; font-weight:800; font-size:18px;">Eleptron Profile</span>
+      <button type="button" onclick="closeProfileDrawer()" style="background:none; border:none; color:#94a3b8; font-size:22px; cursor:pointer;">✕</button>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:22px;">
+      <div style="position:relative; width:84px; height:84px; margin-bottom:10px;">
+        <img id="ep-profile-img" src="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 24 24' fill='%2338bdf8'%3E%3Cpath d='M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z'/%3E%3C/svg%3E" style="width:84px; height:84px; border-radius:50%; object-fit:cover; border:2px solid #38bdf8; background:#1e293b;">
+        <label for="ep-photo-upload" style="position:absolute; bottom:0; right:0; background:#38bdf8; color:#0f172a; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:bold; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.5);">📷</label>
+        <input type="file" id="ep-photo-upload" accept="image/*" onchange="uploadProfilePhoto(event)" style="display:none;">
+      </div>
+      <h3 id="ep-drawer-name" style="margin:0; font-size:17px; color:#fff;">Student</h3>
+      <span id="ep-drawer-role" style="font-size:11px; background:rgba(56,189,248,0.15); color:#38bdf8; padding:2px 10px; border-radius:999px; margin-top:4px; border:1px solid rgba(56,189,248,0.3);">Student</span>
+    </div>
+    <div style="background:#1e293b; border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:12px; border:1px solid #334155;">
+      <div>
+        <div style="font-size:11px; color:#94a3b8;">Email ID</div>
+        <div id="ep-drawer-email" style="font-size:13px; color:#e2e8f0; word-break:break-all; margin-top:2px;">-</div>
+      </div>
+      <div style="border-top:1px solid #334155; padding-top:10px;">
+        <div style="font-size:11px; color:#94a3b8;">Mobile Number</div>
+        <div id="ep-drawer-phone" style="font-size:13px; color:#e2e8f0; margin-top:2px;">-</div>
+      </div>
+    </div>
+  </div>
+  <button type="button" onclick="closeProfileDrawer(); if(window.epLogoutUser) epLogoutUser();" style="width:100%; padding:12px; background:#ef4444; color:#fff; border:none; border-radius:10px; font-size:15px; font-weight:bold; cursor:pointer;">
+    Logout ⏻
+  </button>
 </div>
+
+<!-- 3-STEP ONBOARDING (WELCOME -> LOGIN -> REGISTER) -->
+<div id="eleptron-lock-screen" style="display:flex; position:fixed; inset:0; background:radial-gradient(circle at top, #0f172a, #020617); z-index:999999; flex-direction:column; font-family:system-ui,-apple-system,sans-serif; color:#f8fafc; overflow-y:auto;">
+
+  <!-- PAGE 1: WELCOME SCREEN -->
+  <div id="ep-page-welcome" style="min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:36px 24px 40px; text-align:center; box-sizing:border-box;">
+    <h1 style="font-size:34px; font-weight:800; margin:15px 0 0; background:linear-gradient(to right,#38bdf8,#818cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
+      Welcome to Eleptron
+    </h1>
+    <div style="display:flex; flex-direction:column; align-items:center; gap:20px;">
+      <div style="position:relative; width:190px; height:190px; display:flex; align-items:center; justify-content:center;">
+        <div style="width:30px; height:30px; background:radial-gradient(circle,#38bdf8,#0284c7); border-radius:50%; box-shadow:0 0 30px #38bdf8;"></div>
+        <div style="position:absolute; width:175px; height:65px; border:2px solid rgba(56,189,248,0.6); border-radius:50%; transform:rotate(30deg); animation:epSpin1 4s linear infinite;">
+          <div style="width:10px; height:10px; background:#facc15; border-radius:50%; position:absolute; top:-5px; left:50%; box-shadow:0 0 10px #facc15;"></div>
+        </div>
+        <div style="position:absolute; width:175px; height:65px; border:2px solid rgba(129,140,248,0.6); border-radius:50%; transform:rotate(-30deg); animation:epSpin2 5s linear infinite;">
+          <div style="width:10px; height:10px; background:#38bdf8; border-radius:50%; position:absolute; bottom:-5px; left:50%; box-shadow:0 0 10px #38bdf8;"></div>
+        </div>
+        <div style="position:absolute; width:175px; height:65px; border:2px solid rgba(52,211,153,0.6); border-radius:50%; transform:rotate(90deg); animation:epSpin3 3.5s linear infinite;">
+          <div style="width:10px; height:10px; background:#34d399; border-radius:50%; position:absolute; top:-5px; left:50%; box-shadow:0 0 10px #34d399;"></div>
+        </div>
+      </div>
+      <div style="font-size:18px; font-weight:700; color:#38bdf8; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.35); padding:6px 22px; border-radius:999px;">
+        3D Chemistry
+      </div>
+    </div>
+    <div style="width:100%; max-width:340px;">
+      <p style="font-size:21px; font-style:italic; color:#e2e8f0; margin-bottom:28px; font-family:'Brush Script MT','Segoe Script',Georgia,cursive;">
+        Education for Everyone
+      </p>
+      <button type="button" onclick="if(window.epHandleContinue) epHandleContinue(); else epShowPage('ep-page-login');" style="width:100%; padding:15px; font-size:17px; font-weight:700; color:#fff; background:linear-gradient(135deg,#0284c7,#4f46e5); border:none; border-radius:14px; cursor:pointer; box-shadow:0 8px 22px rgba(2,132,199,0.4);">
+        Continue →
+      </button>
+    </div>
+  </div>
+
+  <!-- PAGE 2: LOGIN SCREEN -->
+  <div id="ep-page-login" style="display:none; min-height:100vh; min-height:100dvh; flex-direction:column; align-items:center; justify-content:space-between; padding:45px 20px 40px; box-sizing:border-box;">
+    <div style="text-align:center; margin-top:10px;">
+      <div style="font-size:34px; line-height:1;">⚛️</div>
+      <h2 style="font-size:28px; font-weight:800; margin:6px 0 0; background:linear-gradient(to right,#38bdf8,#818cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">Eleptron</h2>
+    </div>
+    <div style="width:100%; max-width:360px; background:rgba(30,41,59,0.65); border:1px solid rgba(56,189,248,0.3); border-radius:20px; padding:26px 20px; box-sizing:border-box;">
+      <h3 style="font-size:18px; font-weight:700; text-align:center; margin:0 0 18px; color:#f8fafc;">
+        Enter your 10-digit mobile number or Email ID
+      </h3>
+      <input id="ep-login-input" type="text" placeholder="Mobile Number or Email ID" style="width:100%; box-sizing:border-box; padding:14px; border-radius:12px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:15px; margin-bottom:14px; outline:none;">
+      <button type="button" id="ep-login-btn" style="width:100%; padding:14px; font-size:16px; font-weight:700; color:#fff; background:linear-gradient(135deg,#0284c7,#4f46e5); border:none; border-radius:12px; cursor:pointer;">
+        Login →
+      </button>
+      <div style="text-align:center; margin:12px 0; color:#64748b; font-size:12px;">OR</div>
+      <button type="button" id="el-google-btn" style="width:100%; padding:12px; background:#1e293b; border:1px solid #38bdf8; color:#38bdf8; font-weight:bold; border-radius:12px; font-size:14px; cursor:pointer;">
+        Continue with Google
+      </button>
+      <p id="el-err" style="color:#f87171; font-size:13px; text-align:center; margin:12px 0 0;"></p>
+    </div>
+    <div style="text-align:center; font-size:14px; color:#cbd5e1;">
+      Do you have no account?
+      <button type="button" onclick="epShowPage('ep-page-register')" style="margin-left:6px; padding:7px 14px; font-size:13px; font-weight:700; color:#38bdf8; background:rgba(56,189,248,0.1); border:1px solid #38bdf8; border-radius:999px; cursor:pointer;">
+        Register Now
+      </button>
+    </div>
+  </div>
+  <!-- PAGE 3: REGISTRATION SCREEN -->
+  <div id="ep-page-register" style="display:none; min-height:100vh; min-height:100dvh; flex-direction:column; align-items:center; padding:25px 20px 40px; box-sizing:border-box;">
+    <div style="width:100%; max-width:360px; display:flex; align-items:center; justify-content:flex-start;">
+      <button type="button" onclick="epShowPage('ep-page-login')" style="background:none; border:none; color:#94a3b8; font-size:15px; cursor:pointer; padding:6px 0;">← Back</button>
+    </div>
+    <div style="text-align:center; margin:4px 0 18px;">
+      <div style="font-size:32px; line-height:1;">⚛️</div>
+      <h2 style="font-size:26px; font-weight:800; margin:4px 0 0; background:linear-gradient(to right,#38bdf8,#818cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">Eleptron</h2>
+    </div>
+    <div style="width:100%; max-width:360px; background:rgba(30,41,59,0.65); border:1px solid rgba(56,189,248,0.3); border-radius:20px; padding:22px 18px; box-sizing:border-box;">
+      <label style="display:block; font-size:13px; color:#cbd5e1; margin-bottom:6px;">Select User Type</label>
+      <select id="ep-reg-type" style="width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:15px; margin-bottom:14px;">
+        <option value="Student">Student</option>
+        <option value="Teacher">Teacher</option>
+        <option value="Guardian">Guardian</option>
+      </select>
+      <label style="display:block; font-size:13px; color:#cbd5e1; margin-bottom:6px;">Enter your full name</label>
+      <input id="ep-reg-name" type="text" placeholder="Full Name" style="width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:15px; margin-bottom:14px;">
+      <label style="display:block; font-size:13px; color:#cbd5e1; margin-bottom:6px;">Enter your 10-digit mobile number</label>
+      <input id="ep-reg-phone" type="tel" maxlength="10" placeholder="10-digit Mobile Number" style="width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:15px; margin-bottom:14px;">
+      <label style="display:block; font-size:13px; color:#cbd5e1; margin-bottom:6px;">Enter your Email ID</label>
+      <div style="display:flex; gap:8px; margin-bottom:16px;">
+        <input id="ep-reg-email" type="email" placeholder="example@gmail.com" style="flex:1; min-width:0; padding:12px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:14px;">
+        <button type="button" id="ep-verify-btn" style="padding:0 14px; font-size:14px; font-weight:700; color:#0f172a; background:#38bdf8; border:none; border-radius:10px; cursor:pointer; white-space:nowrap;">
+          Verify
+        </button>
+      </div>
+      <button type="button" id="ep-reg-next-btn" style="width:100%; padding:14px; font-size:16px; font-weight:700; color:#fff; background:linear-gradient(135deg,#0284c7,#4f46e5); border:none; border-radius:12px; cursor:pointer;">
+        Next →
+      </button>
+      <p id="ep-reg-msg" style="color:#38bdf8; font-size:13px; text-align:center; margin:12px 0 0; line-height:1.4;"></p>
+    </div>
+  </div>
+</div>
+
+<div id="el-otp-box" style="display:none; position:fixed; inset:0; background:rgba(11,17,30,0.95); z-index:999998; align-items:center; justify-content:center; font-family:sans-serif; color:#f8fafc; padding:16px;">
+  <div style="background:#131c31; border:1px solid #38bdf8; border-radius:16px; max-width:350px; width:100%; padding:22px; text-align:center;">
+    <h3 style="color:#38bdf8; margin:0 0 8px;">PRO প্যাক আনলক</h3>
+    <p id="el-active-email" style="font-size:12px; color:#94a3b8; margin-bottom:12px;"></p>
+    <input type="tel" id="el-otp-input" maxlength="4" placeholder="4-Digit Code" style="width:160px; padding:10px; background:#0b111e; border:1px solid #38bdf8; border-radius:8px; color:#38bdf8; font-size:20px; font-weight:bold; text-align:center; letter-spacing:4px; margin-bottom:14px;" />
+    <div style="display:flex; gap:8px;">
+      <button type="button" onclick="document.getElementById('el-otp-box').style.display='none'" style="flex:1; padding:10px; background:#1e293b; color:#cbd5e1; border:none; border-radius:8px;">বন্ধ করুন</button>
+      <button type="button" id="el-verify-otp-btn" style="flex:1; padding:10px; background:#38bdf8; color:#0b111e; font-weight:bold; border:none; border-radius:8px;">আনলক</button>
+    </div>
+    <p id="el-otp-msg" style="font-size:13px; margin-top:10px;"></p>
+  </div>
 </div>
 <script>
 var DAILY_PASS = "CHEM24";
@@ -200,10 +343,7 @@ var i18n = {
     quiz_mock1: "मॉक टेस्ट 01: वैद्युतरसायन (20 अंक)"
   }
 };
-function t(key) {
-  return (i18n[curLang] && i18n[curLang][key]) ? i18n[curLang][key] : i18n["bn"][key];
-}
-
+function t(key) { return (i18n[curLang] && i18n[curLang][key]) ? i18n[curLang][key] : i18n["bn"][key]; }
 function isUnlocked() {
   var loginTime = localStorage.getItem("eleptron_24h_time");
   if (!loginTime) return false;
@@ -212,400 +352,11 @@ function isUnlocked() {
   localStorage.removeItem("eleptron_24h_time");
   return false;
 }
-
-var isPro = isUnlocked();
-
-var allModels = new Array(
-  { name: "Cisplatin 3D Model", cls: "Class 12", chapKey: "chap_coord", url: "cisplatin.html", free: true },
-  { name: "Cisplatin v3", cls: "Class 12", chapKey: "chap_coord", url: "m cisplatin-v3.html", free: false },
-  { name: "Transplatin v3", cls: "Class 12", chapKey: "chap_coord", url: "transplatin-v3.html", free: false },
-  { name: "Tetrahedral [Zn(NH3)2Cl2]", cls: "Class 12", chapKey: "chap_coord", url: "tetrahedral-zn-nh3-cl2.html", free: true },
-  { name: "Tetrahedral ForceSlice 3D", cls: "Class 12", chapKey: "chap_coord", url: "Tetrahedral-ForceSlice-3D.html", free: false },
-  { name: "Square Planar Slice 3D", cls: "Class 12", chapKey: "chap_coord", url: "SquarePlanar-Slice-3D-v2.html", free: false },
-  { name: "MABCD 3D Slice Cutting", cls: "Class 12", chapKey: "chap_coord", url: "MABCD_3D_Slice_Cutting.html", free: false },
-  { name: "MABCD 3D Slice Cutting v4", cls: "Class 12", chapKey: "chap_coord", url: "MABCD_3D_Slice_Cutting_v4.html", free: false },
-  { name: "Daniell Cell 3D", cls: "Class 12", chapKey: "chap_electro", url: "daniell_cell_3d.html", free: true },
-  { name: "Lithium Ion Battery 3D", cls: "Class 12", chapKey: "chap_electro", url: "lithium_ion_battery_3d.html", free: false },
-  { name: "Inverter Lead Battery 3D", cls: "Class 12", chapKey: "chap_electro", url: "inverter_lead_battery_3d.html", free: false },
-  { name: "Bacon Fuel Cell 3D", cls: "Class 12", chapKey: "chap_electro", url: "bacon_fuel_cell_3d.html", free: false }
-);
-
-var pdfList = new Array(
-  { nameKey: "pdf_12_syl", url: "HS CHEMISTRY SYLLABUS .pdf", free: true },
-  { nameKey: "pdf_11_syl", url: "HS CHEMISTRY SYLLABUS .pdf", free: true },
-  { nameKey: "pdf_electro_q", url: "#", free: false },
-  { nameKey: "pdf_coord_n", url: "#", free: false }
-);
-
-var quizList = new Array(
-  { nameKey: "quiz_demo", url: "#", free: true },
-  { nameKey: "quiz_mock1", url: "#", free: false }
-);
-
-var view = "home", selClass = "", selChapKey = "";
-var box = document.getElementById("mainContainer");
-var backBtn = document.getElementById("backBtn");
-var crumb = document.getElementById("breadcrumb");
-
-function setActiveTab(tabId) {
-  var tabs = document.querySelectorAll(".nav-tab");
-  for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove("active");
-  if (tabId) document.getElementById(tabId).classList.add("active");
-}
-
-function applyStaticTranslations() {
-  document.documentElement.lang = curLang;
-  document.getElementById("langSelect").value = curLang;
-  document.getElementById("bannerTag").textContent = t("bannerTag");
-  document.getElementById("bannerTitle").textContent = t("bannerTitle");
-  document.getElementById("bannerDesc").textContent = t("bannerDesc");
-  document.getElementById("searchInput").placeholder = t("searchPlaceholder");
-  document.getElementById("navHome").textContent = t("navHome");
-  document.getElementById("navPdf").textContent = t("navPdf");
-  document.getElementById("navQuiz").textContent = t("navQuiz");
-  document.getElementById("navStore").textContent = t("navStore");
-  document.getElementById("modalTitle").textContent = t("modalTitle");
-  document.getElementById("modalDesc").textContent = t("modalDesc");
-  document.getElementById("waBuyBtn").textContent = t("waBtn");
-  document.getElementById("passLabel").textContent = t("passLabel");
-  document.getElementById("secretCodeInput").placeholder = t("passPlaceholder");
-  document.getElementById("passBtn").textContent = t("passBtn");
-  document.getElementById("closeBtn").textContent = t("closeBtn");
-  updateStatus();
-}
-
-function changeLanguage(lang) {
-  curLang = lang;
-  localStorage.setItem("eleptron_lang", lang);
-  applyStaticTranslations();
-  if (view === "home") showHome();
-  else if (view === "classes") showClasses();
-  else if (view === "chapters") showChapters(selClass);
-  else if (view === "models") showModels(selChapKey);
-  else if (view === "pdf") showMaterials();
-  else if (view === "quiz") showQuizzes();
-  else if (view === "search") searchModels();
-}
-
-function updateStatus() {
-  var pill = document.getElementById("sessionStatus");
-  var st = localStorage.getItem("eleptron_24h_time");
-  if (!st) { pill.textContent = t("freeMode"); return; }
-  if (st === "owner") { pill.textContent = t("adminMode"); return; }
-  var hrs = Math.ceil((86400000 - (new Date().getTime() - parseInt(st))) / 3600000);
-  pill.textContent = t("proLeft").replace("{h}", hrs);
-}
-
-function makeRow(badgeText, titleText, rightObj, clickFn) {
-  var row = document.createElement("div"); row.className = "menu-item";
-  var left = document.createElement("div"); left.className = "item-left";
-  var badge = document.createElement("span"); badge.className = "badge"; badge.textContent = badgeText;
-  var title = document.createElement("span"); title.textContent = titleText;
-  left.appendChild(badge); left.appendChild(title); row.appendChild(left);
-  if (rightObj) {
-    var right = document.createElement("span"); right.className = rightObj.cls; right.textContent = rightObj.txt;
-    row.appendChild(right);
-  }
-  row.onclick = clickFn; box.appendChild(row);
-}
-
-function showHome() {
-  view = "home"; setActiveTab("navHome"); backBtn.style.display = "none"; crumb.textContent = t("homeCrumb"); box.innerHTML = "";
-  makeRow("3D", t("homeLab"), { cls: "tag-free", txt: t("modelsTag") }, function() { showClasses(); });
-  makeRow("PDF", t("homePdf"), null, function() { showMaterials(); });
-  makeRow("MCQ", t("homeQuiz"), null, function() { showQuizzes(); });
-}
-
-function showClasses() {
-  view = "classes"; setActiveTab("navHome"); backBtn.style.display = "inline-block"; crumb.textContent = t("selectClassCrumb"); box.innerHTML = "";
-  makeRow("XII", t("class12Title"), { cls: "tag-free", txt: t("modelsTag") }, function() { showChapters("Class 12"); });
-  makeRow("XI", t("class11Title"), { cls: "tag-soon", txt: t("soonTag") }, function() { alert(t("soonAlert")); });
-}
-
-function showChapters(c) {
-  view = "chapters"; selClass = c; setActiveTab("navHome"); backBtn.style.display = "inline-block"; crumb.textContent = t("class12ChapCrumb"); box.innerHTML = "";
-  var list = new Array();
-  for (var i = 0; i < allModels.length; i++) {
-    if (allModels[i].cls === c && list.indexOf(allModels[i].chapKey) === -1) list.push(allModels[i].chapKey);
-  }
-  for (var j = 0; j < list.length; j++) {
-    (function(cKey, idx) { makeRow("0" + (idx + 1), t(cKey), null, function() { showModels(cKey); }); })(list[j], j);
-  }
-}
-
-function showModels(cKey) {
-  view = "models"; selChapKey = cKey; setActiveTab("navHome"); backBtn.style.display = "inline-block"; crumb.textContent = t(cKey);
-  renderItems(allModels.filter(function(m) { return m.cls === selClass && m.chapKey === cKey; }));
-}
-
-function showMaterials() { view = "pdf"; setActiveTab("navPdf"); backBtn.style.display = "inline-block"; crumb.textContent = t("pdfCrumb"); renderItems(pdfList); }
-function showQuizzes() { view = "quiz"; setActiveTab("navQuiz"); backBtn.style.display = "inline-block"; crumb.textContent = t("quizCrumb"); renderItems(quizList); }
-
-function renderItems(arr) {
-  box.innerHTML = "";
-  for (var i = 0; i < arr.length; i++) {
-    (function(item, idx) {
-      var num = (idx + 1 < 10 ? "0" : "") + (idx + 1);
-      var displayName = item.nameKey ? t(item.nameKey) : item.name;
-      var unlocked = item.free || isPro;
-      var tag = unlocked ? { cls: "tag-free", txt: t("openTag") } : { cls: "tag-pro", txt: t("proTag") };
-      makeRow(num, displayName, tag, function() {
-        if (unlocked) {
-          if (item.url === "#") alert(t("fileSoonAlert"));
-          else window.location.href = item.url;
-        } else openModal(displayName);
-      });
-    })(arr[i], i);
-  }
-}
-
-function verifyCode() {
-  var code = document.getElementById("secretCodeInput").value.trim();
-  if (code === DAILY_PASS) {
-    localStorage.setItem("eleptron_24h_time", new Date().getTime()); isPro = true; updateStatus(); closeModal(); alert(t("success24h")); changeLanguage(curLang);
-  } else if (code === OWNER_PASS) {
-    localStorage.setItem("eleptron_24h_time", "owner"); isPro = true; updateStatus(); closeModal(); alert(t("successAdmin")); changeLanguage(curLang);
-  } else alert(t("wrongPass"));
-}
-
-function goBack() {
-  document.getElementById("searchInput").value = "";
-  if (view === "models") showChapters(selClass);
-  else if (view === "chapters") showClasses();
-  else showHome();
-}
-
-function searchModels() {
-  var q = document.getElementById("searchInput").value.toLowerCase().trim();
-  if (q === "") { showHome(); return; }
-  backBtn.style.display = "inline-block"; view = "search"; crumb.textContent = t("searchCrumb");
-  renderItems(allModels.filter(function(m) {
-    return m.name.toLowerCase().indexOf(q) !== -1 || t(m.chapKey).toLowerCase().indexOf(q) !== -1;
-  }));
-}
-
-function openModal(titleKeyOrText) {
-  var display = (titleKeyOrText === "full_pack") ? t("fullPack") : (titleKeyOrText === "course_sub") ? t("courseSub") : titleKeyOrText;
-  document.getElementById("modalModelName").textContent = display;
-  document.getElementById("proModal").style.display = "flex";
-}
-   function closeModal() { document.getElementById("proModal").style.display = "none"; }
-
-applyStaticTranslations();
-showHome();
-</script>
-
-<!-- LEFT PROFILE DRAWER -->
-<div id="ep-drawer-overlay" onclick="closeProfileDrawer()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:99995; backdrop-filter:blur(2px);"></div>
-
-<div id="ep-profile-drawer" style="position:fixed; top:0; left:-290px; width:275px; height:100%; background:#0f172a; border-right:1px solid #334155; z-index:99996; transition:left 0.3s ease; display:flex; flex-direction:column; justify-content:space-between; padding:45px 18px 25px; box-sizing:border-box; color:#f8fafc;">
-  <div>
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-      <span style="color:#38bdf8; font-weight:800; font-size:18px;">Eleptron Profile</span>
-      <button type="button" onclick="closeProfileDrawer()" style="background:none; border:none; color:#94a3b8; font-size:22px; cursor:pointer;">✕</button>
-    </div>
-
-    <div style="display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:22px;">
-      <div style="position:relative; width:84px; height:84px; margin-bottom:10px;">
-        <img id="ep-profile-img" src="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 24 24' fill='%2338bdf8'%3E%3Cpath d='M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z'/%3E%3C/svg%3E" style="width:84px; height:84px; border-radius:50%; object-fit:cover; border:2px solid #38bdf8; background:#1e293b;">
-        <label for="ep-photo-upload" style="position:absolute; bottom:0; right:0; background:#38bdf8; color:#0f172a; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:bold; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.5);">📷</label>
-        <input type="file" id="ep-photo-upload" accept="image/*" onchange="uploadProfilePhoto(event)" style="display:none;">
-      </div>
-      <h3 id="ep-drawer-name" style="margin:0; font-size:17px; color:#fff;">Student</h3>
-      <span id="ep-drawer-role" style="font-size:11px; background:rgba(56,189,248,0.15); color:#38bdf8; padding:2px 10px; border-radius:999px; margin-top:4px; border:1px solid rgba(56,189,248,0.3);">Student</span>
-    </div>
-
-    <div style="background:#1e293b; border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:12px; border:1px solid #334155;">
-      <div>
-        <div style="font-size:11px; color:#94a3b8;">Email ID</div>
-        <div id="ep-drawer-email" style="font-size:13px; color:#e2e8f0; word-break:break-all; margin-top:2px;">-</div>
-      </div>
-      <div style="border-top:1px solid #334155; padding-top:10px;">
-        <div style="font-size:11px; color:#94a3b8;">Mobile Number</div>
-        <div id="ep-drawer-phone" style="font-size:13px; color:#e2e8f0; margin-top:2px;">-</div>
-      </div>
-    </div>
-  </div>
-
-  <button type="button" onclick="closeProfileDrawer(); if(window.epLogoutUser) epLogoutUser();" style="width:100%; padding:12px; background:#ef4444; color:#fff; border:none; border-radius:10px; font-size:15px; font-weight:bold; cursor:pointer;">
-    Logout ⏻
-  </button>
-</div>
-
-<!-- 3-STEP ONBOARDING (WELCOME -> LOGIN -> REGISTER) -->
-<div id="eleptron-lock-screen" style="display:flex; position:fixed; inset:0; background:radial-gradient(circle at top, #0f172a, #020617); z-index:999999; flex-direction:column; font-family:system-ui,-apple-system,sans-serif; color:#f8fafc; overflow-y:auto;">
-
-  <!-- PAGE 1: WELCOME SCREEN -->
-  <div id="ep-page-welcome" style="min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:36px 24px 40px; text-align:center; box-sizing:border-box;">
-    <h1 style="font-size:34px; font-weight:800; margin:15px 0 0; background:linear-gradient(to right,#38bdf8,#818cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
-      Welcome to Eleptron
-    </h1>
-
-    <div style="display:flex; flex-direction:column; align-items:center; gap:20px;">
-      <div style="position:relative; width:190px; height:190px; display:flex; align-items:center; justify-content:center;">
-        <div style="width:30px; height:30px; background:radial-gradient(circle,#38bdf8,#0284c7); border-radius:50%; box-shadow:0 0 30px #38bdf8;"></div>
-        <div style="position:absolute; width:175px; height:65px; border:2px solid rgba(56,189,248,0.6); border-radius:50%; transform:rotate(30deg); animation:epSpin1 4s linear infinite;">
-          <div style="width:10px; height:10px; background:#facc15; border-radius:50%; position:absolute; top:-5px; left:50%; box-shadow:0 0 10px #facc15;"></div>
-        </div>
-        <div style="position:absolute; width:175px; height:65px; border:2px solid rgba(129,140,248,0.6); border-radius:50%; transform:rotate(-30deg); animation:epSpin2 5s linear infinite;">
-          <div style="width:10px; height:10px; background:#38bdf8; border-radius:50%; position:absolute; bottom:-5px; left:50%; box-shadow:0 0 10px #38bdf8;"></div>
-        </div>
-        <div style="position:absolute; width:175px; height:65px; border:2px solid rgba(52,211,153,0.6); border-radius:50%; transform:rotate(90deg); animation:epSpin3 3.5s linear infinite;">
-          <div style="width:10px; height:10px; background:#34d399; border-radius:50%; position:absolute; top:-5px; left:50%; box-shadow:0 0 10px #34d399;"></div>
-        </div>
-      </div>
-      <div style="font-size:18px; font-weight:700; color:#38bdf8; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.35); padding:6px 22px; border-radius:999px;">
-        3D Chemistry
-      </div>
-    </div>
-
-    <div style="width:100%; max-width:340px;">
-      <p style="font-size:21px; font-style:italic; color:#e2e8f0; margin-bottom:28px; font-family:'Brush Script MT','Segoe Script',Georgia,cursive;">
-        Education for Everyone
-      </p>
-      <button type="button" onclick="if(window.epHandleContinue) epHandleContinue(); else epShowPage('ep-page-login');" style="width:100%; padding:15px; font-size:17px; font-weight:700; color:#fff; background:linear-gradient(135deg,#0284c7,#4f46e5); border:none; border-radius:14px; cursor:pointer; box-shadow:0 8px 22px rgba(2,132,199,0.4);">
-        Continue →
-      </button>
-    </div>
-  </div>
-  <!-- PAGE 2: LOGIN SCREEN -->
-  <div id="ep-page-login" style="display:none; min-height:100vh; min-height:100dvh; flex-direction:column; align-items:center; justify-content:space-between; padding:45px 20px 40px; box-sizing:border-box;">
-    <div style="text-align:center; margin-top:10px;">
-      <div style="font-size:34px; line-height:1;">⚛️</div>
-      <h2 style="font-size:28px; font-weight:800; margin:6px 0 0; background:linear-gradient(to right,#38bdf8,#818cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">Eleptron</h2>
-    </div>
-
-    <div style="width:100%; max-width:360px; background:rgba(30,41,59,0.65); border:1px solid rgba(56,189,248,0.3); border-radius:20px; padding:26px 20px; box-sizing:border-box;">
-      <h3 style="font-size:18px; font-weight:700; text-align:center; margin:0 0 18px; color:#f8fafc;">
-        Enter your 10-digit mobile number or Email ID
-      </h3>
-      <input id="ep-login-input" type="text" placeholder="Mobile Number or Email ID" style="width:100%; box-sizing:border-box; padding:14px; border-radius:12px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:15px; margin-bottom:14px; outline:none;">
-      <button type="button" id="ep-login-btn" style="width:100%; padding:14px; font-size:16px; font-weight:700; color:#fff; background:linear-gradient(135deg,#0284c7,#4f46e5); border:none; border-radius:12px; cursor:pointer;">
-        Login →
-      </button>
-      <div style="text-align:center; margin:12px 0; color:#64748b; font-size:12px;">OR</div>
-      <button type="button" id="el-google-btn" style="width:100%; padding:12px; background:#1e293b; border:1px solid #38bdf8; color:#38bdf8; font-weight:bold; border-radius:12px; font-size:14px; cursor:pointer;">
-        Continue with Google
-      </button>
-      <p id="el-err" style="color:#f87171; font-size:13px; text-align:center; margin:12px 0 0;"></p>
-    </div>
-
-    <div style="text-align:center; font-size:14px; color:#cbd5e1;">
-      Do you have no account?
-      <button type="button" onclick="epShowPage('ep-page-register')" style="margin-left:6px; padding:7px 14px; font-size:13px; font-weight:700; color:#38bdf8; background:rgba(56,189,248,0.1); border:1px solid #38bdf8; border-radius:999px; cursor:pointer;">
-        Register Now
-      </button>
-    </div>
-  </div>
-
-  <!-- PAGE 3: REGISTRATION SCREEN -->
-  <div id="ep-page-register" style="display:none; min-height:100vh; min-height:100dvh; flex-direction:column; align-items:center; padding:25px 20px 40px; box-sizing:border-box;">
-    <div style="width:100%; max-width:360px; display:flex; align-items:center; justify-content:flex-start;">
-      <button type="button" onclick="epShowPage('ep-page-login')" style="background:none; border:none; color:#94a3b8; font-size:15px; cursor:pointer; padding:6px 0;">← Back</button>
-    </div>
-
-    <div style="text-align:center; margin:4px 0 18px;">
-      <div style="font-size:32px; line-height:1;">⚛️</div>
-      <h2 style="font-size:26px; font-weight:800; margin:4px 0 0; background:linear-gradient(to right,#38bdf8,#818cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">Eleptron</h2>
-    </div>
-
-    <div style="width:100%; max-width:360px; background:rgba(30,41,59,0.65); border:1px solid rgba(56,189,248,0.3); border-radius:20px; padding:22px 18px; box-sizing:border-box;">
-      <label style="display:block; font-size:13px; color:#cbd5e1; margin-bottom:6px;">Select User Type</label>
-      <select id="ep-reg-type" style="width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:15px; margin-bottom:14px;">
-        <option value="Student">Student</option>
-        <option value="Teacher">Teacher</option>
-        <option value="Guardian">Guardian</option>
-      </select>
-
-      <label style="display:block; font-size:13px; color:#cbd5e1; margin-bottom:6px;">Enter your full name</label>
-      <input id="ep-reg-name" type="text" placeholder="Full Name" style="width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:15px; margin-bottom:14px;">
-
-      <label style="display:block; font-size:13px; color:#cbd5e1; margin-bottom:6px;">Enter your 10-digit mobile number</label>
-      <input id="ep-reg-phone" type="tel" maxlength="10" placeholder="10-digit Mobile Number" style="width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:15px; margin-bottom:14px;">
-
-      <label style="display:block; font-size:13px; color:#cbd5e1; margin-bottom:6px;">Enter your Email ID</label>
-      <div style="display:flex; gap:8px; margin-bottom:16px;">
-        <input id="ep-reg-email" type="email" placeholder="example@gmail.com" style="flex:1; min-width:0; padding:12px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:14px;">
-        <button type="button" id="ep-verify-btn" style="padding:0 14px; font-size:14px; font-weight:700; color:#0f172a; background:#38bdf8; border:none; border-radius:10px; cursor:pointer; white-space:nowrap;">
-          Verify
-        </button>
-      </div>
-
-      <button type="button" id="ep-reg-next-btn" style="width:100%; padding:14px; font-size:16px; font-weight:700; color:#fff; background:linear-gradient(135deg,#0284c7,#4f46e5); border:none; border-radius:12px; cursor:pointer;">
-        Next →
-      </button>
-      <p id="ep-reg-msg" style="color:#38bdf8; font-size:13px; text-align:center; margin:12px 0 0; line-height:1.4;"></p>
-    </div>
-  </div>
-</div>
-
-<div id="el-otp-box" style="display:none; position:fixed; inset:0; background:rgba(11,17,30,0.95); z-index:999998; align-items:center; justify-content:center; font-family:sans-serif; color:#f8fafc; padding:16px;">
-  <div style="background:#131c31; border:1px solid #38bdf8; border-radius:16px; max-width:350px; width:100%; padding:22px; text-align:center;">
-    <h3 style="color:#38bdf8; margin:0 0 8px;">PRO প্যাক আনলক</h3>
-    <p id="el-active-email" style="font-size:12px; color:#94a3b8; margin-bottom:12px;"></p>
-    <input type="tel" id="el-otp-input" maxlength="4" placeholder="4-Digit Code" style="width:160px; padding:10px; background:#0b111e; border:1px solid #38bdf8; border-radius:8px; color:#38bdf8; font-size:20px; font-weight:bold; text-align:center; letter-spacing:4px; margin-bottom:14px;" />
-    <div style="display:flex; gap:8px;">
-      <button type="button" onclick="document.getElementById('el-otp-box').style.display='none'" style="flex:1; padding:10px; background:#1e293b; color:#cbd5e1; border:none; border-radius:8px;">বন্ধ করুন</button>
-      <button type="button" id="el-verify-otp-btn" style="flex:1; padding:10px; background:#38bdf8; color:#0b111e; font-weight:bold; border:none; border-radius:8px;">আনলক</button>
-    </div>
-    <p id="el-otp-msg" style="font-size:13px; margin-top:10px;"></p>
-  </div>
-</div>
-
-<style>
-@keyframes epSpin1 { 0% { transform:rotate(30deg) rotateZ(0deg); } 100% { transform:rotate(30deg) rotateZ(360deg); } }
-@keyframes epSpin2 { 0% { transform:rotate(-30deg) rotateZ(0deg); } 100% { transform:rotate(-30deg) rotateZ(-360deg); } }
-@keyframes epSpin3 { 0% { transform:rotate(90deg) rotateZ(0deg); } 100% { transform:rotate(90deg) rotateZ(360deg); } }
-</style>
-<script>
-verifyCode = function() {
-  var code = document.getElementById("secretCodeInput").value.trim();
-  if (code === OWNER_PASS) {
-    localStorage.setItem("eleptron_24h_time", "owner"); isPro = true; updateStatus(); closeModal(); alert(t("successAdmin")); changeLanguage(curLang);
-  } else if (typeof window.openFourDigitOtpBox === "function") {
-    closeModal();
-    window.openFourDigitOtpBox();
-  } else {
-    alert(t("wrongPass"));
-  }
-};
-
 Object.defineProperty(window, 'isPro', {
   get: function() { return isUnlocked() || window.eleptronIsPro === true; },
   set: function(v) { if (v) renderCurrentView(); }
 });
-
-function renderCurrentView() {
-  if (view === "home") showHome();
-  else if (view === "classes") showClasses();
-  else if (view === "chapters") showChapters(selClass);
-  else if (view === "models") showModels(selChapKey);
-  else if (view === "pdf") showMaterials();
-  else if (view === "quiz") showQuizzes();
-}
-
-window.epShowPage = function(pageId) {
-  ['ep-page-welcome', 'ep-page-login', 'ep-page-register'].forEach(function(id) {
-    var el = document.getElementById(id);
-    if (el) el.style.display = (id === pageId) ? 'flex' : 'none';
-  });
-};
-
-function openProfileDrawer() {
-  document.getElementById("ep-drawer-overlay").style.display = "block";
-  document.getElementById("ep-profile-drawer").style.left = "0px";
-}
-
-function closeProfileDrawer() {
-  document.getElementById("ep-drawer-overlay").style.display = "none";
-  document.getElementById("ep-profile-drawer").style.left = "-290px";
-}
-
-function uploadProfilePhoto(event) {
-  var file = event.target.files[0];
-  if (!file) return;
-  var reader = new FileReader();
-  reader.onload = function(e) {
+</script>
     var img = new Image();
     img.onload = function() {
       var canvas = document.createElement("canvas");
@@ -625,6 +376,9 @@ function uploadProfilePhoto(event) {
   var savedAvatar = localStorage.getItem("eleptron_user_avatar");
   if (savedAvatar) document.getElementById("ep-profile-img").src = savedAvatar;
 })();
+
+applyStaticTranslations();
+showHome();
 </script>
 <script type="module">
   const cdn = "https://www" + ".gstatic" + ".com/firebasejs/10.12.2/";
@@ -692,7 +446,6 @@ function uploadProfilePhoto(event) {
       err.innerText = "Login failed! Try 'Continue with Google' or Register Now.";
     }
   };
-
   document.getElementById("ep-verify-btn").onclick = async () => {
     const uType = document.getElementById("ep-reg-type").value;
     const uName = document.getElementById("ep-reg-name").value.trim();
