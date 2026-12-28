@@ -389,21 +389,146 @@ function closeModal() { document.getElementById("proModal").style.display = "non
 applyStaticTranslations();
 showHome();
 </script>
-  <div id="eleptron-lock-screen" style="display:none; position:fixed; inset:0; background:rgba(11,17,30,0.97); z-index:999999; align-items:center; justify-content:center; font-family:sans-serif; color:#f8fafc; padding:16px;">
-  <div style="background:#131c31; border:1px solid #38bdf8; border-radius:16px; max-width:380px; width:100%; padding:24px; text-align:center;">
-    <h2 style="color:#38bdf8; margin:0 0 8px;">Eleptron</h2>
-    <p id="el-sub" style="font-size:13px; color:#94a3b8; margin-bottom:18px;">প্রবেশ করতে Google দিয়ে লগইন করুন</p>
-    <div id="el-step-login">
-      <button type="button" id="el-google-btn" style="width:100%; padding:12px; background:#38bdf8; color:#0b111e; font-weight:bold; border:none; border-radius:10px; font-size:15px; cursor:pointer;">Google দিয়ে লগইন করুন</button>
+<script>
+// পুরনো verifyCode ও isPro-কে নতুন OTP সিস্টেমের সাথে যুক্ত করা
+verifyCode = function() {
+  var code = document.getElementById("secretCodeInput").value.trim();
+  if (code === OWNER_PASS) {
+    localStorage.setItem("eleptron_24h_time", "owner"); isPro = true; updateStatus(); closeModal(); alert(t("successAdmin")); changeLanguage(curLang);
+  } else if (typeof window.openFourDigitOtpBox === "function") {
+    closeModal();
+    window.openFourDigitOtpBox();
+  } else {
+    alert(t("wrongPass"));
+  }
+};
+
+Object.defineProperty(window, 'isPro', {
+  get: function() { return isUnlocked() || window.eleptronIsPro === true; },
+  set: function(v) { if (v) renderCurrentView(); }
+});
+
+function renderCurrentView() {
+  if (view === "home") showHome();
+  else if (view === "classes") showClasses();
+  else if (view === "chapters") showChapters(selClass);
+  else if (view === "models") showModels(selChapKey);
+  else if (view === "pdf") showMaterials();
+  else if (view === "quiz") showQuizzes();
+}
+</script>
+
+<div id="eleptron-lock-screen" style="display:flex; position:fixed; inset:0; background:radial-gradient(circle at top, #0f172a, #020617); z-index:999999; flex-direction:column; font-family:system-ui,-apple-system,sans-serif; color:#f8fafc; overflow-y:auto;">
+
+  <!-- PAGE 1: WELCOME SCREEN -->
+  <div id="ep-page-welcome" style="min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:65px 24px 50px; text-align:center; box-sizing:border-box;">
+    <h1 style="font-size:34px; font-weight:800; margin:15px 0 0; background:linear-gradient(to right,#38bdf8,#818cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
+      Welcome to Eleptron
+    </h1>
+
+    <div style="display:flex; flex-direction:column; align-items:center; gap:20px;">
+      <div style="position:relative; width:190px; height:190px; display:flex; align-items:center; justify-content:center;">
+        <div style="width:30px; height:30px; background:radial-gradient(circle,#38bdf8,#0284c7); border-radius:50%; box-shadow:0 0 30px #38bdf8;"></div>
+        <div style="position:absolute; width:175px; height:65px; border:2px solid rgba(56,189,248,0.6); border-radius:50%; transform:rotate(30deg); animation:epSpin1 4s linear infinite;">
+          <div style="width:10px; height:10px; background:#facc15; border-radius:50%; position:absolute; top:-5px; left:50%; box-shadow:0 0 10px #facc15;"></div>
+        </div>
+        <div style="position:absolute; width:175px; height:65px; border:2px solid rgba(129,140,248,0.6); border-radius:50%; transform:rotate(-30deg); animation:epSpin2 5s linear infinite;">
+          <div style="width:10px; height:10px; background:#38bdf8; border-radius:50%; position:absolute; bottom:-5px; left:50%; box-shadow:0 0 10px #38bdf8;"></div>
+        </div>
+        <div style="position:absolute; width:175px; height:65px; border:2px solid rgba(52,211,153,0.6); border-radius:50%; transform:rotate(90deg); animation:epSpin3 3.5s linear infinite;">
+          <div style="width:10px; height:10px; background:#34d399; border-radius:50%; position:absolute; top:-5px; left:50%; box-shadow:0 0 10px #34d399;"></div>
+        </div>
+      </div>
+      <div style="font-size:18px; font-weight:700; color:#38bdf8; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.35); padding:6px 22px; border-radius:999px;">
+        3D Chemistry
+      </div>
     </div>
-    <div id="el-step-phone" style="display:none;">
-      <p style="font-size:13px; color:#cbd5e1; margin-bottom:10px;">আপনার ১০ সংখ্যার মোবাইল নম্বর দিন:</p>
-      <input type="tel" id="el-phone-input" maxlength="10" placeholder="9876543210" style="width:100%; box-sizing:border-box; padding:12px; background:#0b111e; border:1px solid #38bdf8; border-radius:8px; color:#fff; font-size:17px; text-align:center; margin-bottom:12px;" />
-      <button type="button" id="el-save-phone-btn" style="width:100%; padding:12px; background:#38bdf8; color:#0b111e; font-weight:bold; border:none; border-radius:10px; font-size:15px; cursor:pointer;">এগিয়ে যান</button>
+
+    <div style="width:100%; max-width:340px;">
+      <p style="font-size:21px; font-style:italic; color:#e2e8f0; margin-bottom:28px; font-family:'Brush Script MT','Segoe Script',Georgia,cursive;">
+        Education for Everyone
+      </p>
+      <button type="button" onclick="epShowPage('ep-page-login')" style="width:100%; padding:15px; font-size:17px; font-weight:700; color:#fff; background:linear-gradient(135deg,#0284c7,#4f46e5); border:none; border-radius:14px; cursor:pointer; box-shadow:0 8px 22px rgba(2,132,199,0.4);">
+        Continue →
+      </button>
     </div>
-    <p id="el-err" style="color:#f87171; font-size:13px; margin-top:10px;"></p>
+  </div>
+
+  <!-- PAGE 2: LOGIN SCREEN -->
+  <div id="ep-page-login" style="display:none; min-height:100vh; flex-direction:column; align-items:center; justify-content:space-between; padding:50px 20px 45px; box-sizing:border-box;">
+    <div style="text-align:center; margin-top:10px;">
+      <div style="font-size:34px; line-height:1;">⚛️</div>
+      <h2 style="font-size:28px; font-weight:800; margin:6px 0 0; background:linear-gradient(to right,#38bdf8,#818cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">Eleptron</h2>
+    </div>
+
+    <div style="width:100%; max-width:360px; background:rgba(30,41,59,0.65); border:1px solid rgba(56,189,248,0.3); border-radius:20px; padding:26px 20px; box-sizing:border-box;">
+      <h3 style="font-size:18px; font-weight:700; text-align:center; margin:0 0 18px; color:#f8fafc;">
+        Enter your 10-digit mobile number or Email ID
+      </h3>
+      <input id="ep-login-input" type="text" placeholder="Mobile Number or Email ID" style="width:100%; box-sizing:border-box; padding:14px; border-radius:12px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:15px; margin-bottom:14px; outline:none;">
+      <button type="button" id="ep-login-btn" style="width:100%; padding:14px; font-size:16px; font-weight:700; color:#fff; background:linear-gradient(135deg,#0284c7,#4f46e5); border:none; border-radius:12px; cursor:pointer;">
+        Login →
+      </button>
+      <div style="text-align:center; margin:12px 0; color:#64748b; font-size:12px;">OR</div>
+      <button type="button" id="el-google-btn" style="width:100%; padding:12px; background:#1e293b; border:1px solid #38bdf8; color:#38bdf8; font-weight:bold; border-radius:12px; font-size:14px; cursor:pointer;">
+        Continue with Google
+      </button>
+      <p id="el-err" style="color:#f87171; font-size:13px; text-align:center; margin:12px 0 0;"></p>
+    </div>
+
+    <div style="text-align:center; font-size:14px; color:#cbd5e1;">
+      Do you have no account?
+      <button type="button" onclick="epShowPage('ep-page-register')" style="margin-left:6px; padding:7px 14px; font-size:13px; font-weight:700; color:#38bdf8; background:rgba(56,189,248,0.1); border:1px solid #38bdf8; border-radius:999px; cursor:pointer;">
+        Register Now
+      </button>
+    </div>
+  </div>
+  <!-- PAGE 3: REGISTRATION SCREEN -->
+  <div id="ep-page-register" style="display:none; min-height:100vh; flex-direction:column; align-items:center; padding:25px 20px 45px; box-sizing:border-box;">
+    <div style="width:100%; max-width:360px; display:flex; align-items:center; justify-content:flex-start;">
+      <button type="button" onclick="epShowPage('ep-page-login')" style="background:none; border:none; color:#94a3b8; font-size:15px; cursor:pointer; padding:6px 0;">← Back</button>
+    </div>
+
+    <div style="text-align:center; margin:4px 0 18px;">
+      <div style="font-size:32px; line-height:1;">⚛️</div>
+      <h2 style="font-size:26px; font-weight:800; margin:4px 0 0; background:linear-gradient(to right,#38bdf8,#818cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">Eleptron</h2>
+    </div>
+
+    <div style="width:100%; max-width:360px; background:rgba(30,41,59,0.65); border:1px solid rgba(56,189,248,0.3); border-radius:20px; padding:22px 18px; box-sizing:border-box;">
+      <label style="display:block; font-size:13px; color:#cbd5e1; margin-bottom:6px;">Select User Type</label>
+      <select id="ep-reg-type" style="width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:15px; margin-bottom:14px;">
+        <option value="Student">Student</option>
+        <option value="Teacher">Teacher</option>
+        <option value="Guardian">Guardian</option>
+      </select>
+
+      <label style="display:block; font-size:13px; color:#cbd5e1; margin-bottom:6px;">Enter your full name</label>
+      <input id="ep-reg-name" type="text" placeholder="Full Name" style="width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:15px; margin-bottom:14px;">
+
+      <label style="display:block; font-size:13px; color:#cbd5e1; margin-bottom:6px;">Enter your 10-digit mobile number</label>
+      <input id="ep-reg-phone" type="tel" maxlength="10" placeholder="10-digit Mobile Number" style="width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:15px; margin-bottom:14px;">
+
+      <label style="display:block; font-size:13px; color:#cbd5e1; margin-bottom:6px;">Enter your Email ID</label>
+      <div style="display:flex; gap:8px; margin-bottom:16px;">
+        <input id="ep-reg-email" type="email" placeholder="example@gmail.com" style="flex:1; min-width:0; padding:12px; border-radius:10px; border:1px solid #334155; background:#0f172a; color:#fff; font-size:14px;">
+        <button type="button" id="ep-verify-btn" style="padding:0 14px; font-size:14px; font-weight:700; color:#0f172a; background:#38bdf8; border:none; border-radius:10px; cursor:pointer; white-space:nowrap;">
+          Verify
+        </button>
+      </div>
+
+      <button type="button" id="ep-reg-next-btn" style="width:100%; padding:14px; font-size:16px; font-weight:700; color:#fff; background:linear-gradient(135deg,#0284c7,#4f46e5); border:none; border-radius:12px; cursor:pointer;">
+        Next →
+      </button>
+      <p id="ep-reg-msg" style="color:#38bdf8; font-size:13px; text-align:center; margin:12px 0 0; line-height:1.4;"></p>
+    </div>
   </div>
 </div>
+
+<style>
+@keyframes epSpin1 { 0% { transform:rotate(30deg) rotateZ(0deg); } 100% { transform:rotate(30deg) rotateZ(360deg); } }
+@keyframes epSpin2 { 0% { transform:rotate(-30deg) rotateZ(0deg); } 100% { transform:rotate(-30deg) rotateZ(-360deg); } }
+@keyframes epSpin3 { 0% { transform:rotate(90deg) rotateZ(0deg); } 100% { transform:rotate(90deg) rotateZ(360deg); } }
+</style>
 
 <div id="el-otp-box" style="display:none; position:fixed; inset:0; background:rgba(11,17,30,0.95); z-index:999998; align-items:center; justify-content:center; font-family:sans-serif; color:#f8fafc; padding:16px;">
   <div style="background:#131c31; border:1px solid #38bdf8; border-radius:16px; max-width:350px; width:100%; padding:22px; text-align:center;">
@@ -417,12 +542,21 @@ showHome();
     <p id="el-otp-msg" style="font-size:13px; margin-top:10px;"></p>
   </div>
 </div>
-<div id="el-watermark" style="position:fixed; bottom:10px; right:10px; font-size:10px; color:rgba(56,189,248,0.35); pointer-events:none; z-index:99990;"></div>
+
+<div id="el-watermark" style="position:fixed; bottom:62px; right:12px; font-size:10px; color:rgba(56,189,248,0.38); pointer-events:none; z-index:99990;"></div>
+<script>
+window.epShowPage = function(pageId) {
+  ['ep-page-welcome', 'ep-page-login', 'ep-page-register'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.style.display = (id === pageId) ? 'flex' : 'none';
+  });
+};
+</script>
 <script type="module">
   const cdn = "https://www" + ".gstatic" + ".com/firebasejs/10.12.2/";
   const { initializeApp } = await import(cdn + "firebase-app.js");
-  const { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } = await import(cdn + "firebase-auth.js");
-  const { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp } = await import(cdn + "firebase-firestore.js");
+  const { getAuth, GoogleAuthProvider, signInWithPopup, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, onAuthStateChanged, signOut } = await import(cdn + "firebase-auth.js");
+  const { getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs, onSnapshot, serverTimestamp } = await import(cdn + "firebase-firestore.js");
 
   const app = initializeApp({
     apiKey: "AIzaSyCOTDUchUfnDvwh9b_o-GOQRJ2vbp1jIb4",
@@ -442,27 +576,128 @@ showHome();
     try { await signInWithPopup(auth, provider); } catch (e) { err.innerText = e.message; }
   };
 
+  document.getElementById("ep-login-btn").onclick = async () => {
+    const val = document.getElementById("ep-login-input").value.trim();
+    err.innerText = "";
+    if (!val) { err.innerText = "Please enter your Mobile Number or Email ID"; return; }
+    localStorage.setItem("el_sid", Date.now()+"-"+Math.random());
+    try {
+      let targetEmail = val, targetPhone = "";
+      if (/^[6-9]\d{9}$/.test(val)) {
+        const q = query(collection(db, "users"), where("phone", "==", "+91" + val));
+        const qSnap = await getDocs(q);
+        if (qSnap.empty) { err.innerText = "No account found with this mobile number. Please Register Now."; return; }
+        targetEmail = qSnap.docs[0].data().email;
+        targetPhone = val;
+      } else if (val.includes("@")) {
+        const q = query(collection(db, "users"), where("email", "==", val));
+        const qSnap = await getDocs(q);
+        if (qSnap.empty) { err.innerText = "No account found with this email. Please Register Now."; return; }
+        targetPhone = (qSnap.docs[0].data().phone || "").replace("+91", "");
+      } else {
+        err.innerText = "Enter a valid 10-digit mobile number or Email ID"; return;
+      }
+      await signInWithEmailAndPassword(auth, targetEmail, "Eleptron@" + targetPhone);
+    } catch (e) {
+      err.innerText = "Login failed! Try 'Continue with Google' or Register Now.";
+    }
+  };
+
+  document.getElementById("ep-verify-btn").onclick = async () => {
+    const uType = document.getElementById("ep-reg-type").value;
+    const uName = document.getElementById("ep-reg-name").value.trim();
+    const uPhone = document.getElementById("ep-reg-phone").value.trim();
+    const uEmail = document.getElementById("ep-reg-email").value.trim();
+    const msg = document.getElementById("ep-reg-msg");
+
+    if (!uName) { msg.style.color = "#f87171"; msg.innerText = "Please enter your full name"; return; }
+    if (!/^[6-9]\d{9}$/.test(uPhone)) { msg.style.color = "#f87171"; msg.innerText = "Please enter a valid 10-digit mobile number"; return; }
+    if (!uEmail.includes("@")) { msg.style.color = "#f87171"; msg.innerText = "Please enter a valid Email ID"; return; }
+
+    localStorage.setItem("ep_pending_reg", JSON.stringify({ userType: uType, name: uName, phone: uPhone, email: uEmail }));
+    localStorage.setItem("el_sid", Date.now()+"-"+Math.random());
+
+    try {
+      msg.style.color = "#38bdf8"; msg.innerText = "Sending verification link...";
+      const cred = await createUserWithEmailAndPassword(auth, uEmail, "Eleptron@" + uPhone);
+      await sendEmailVerification(cred.user);
+      msg.style.color = "#4ade80";
+      msg.innerText = "Verification link sent to " + uEmail + "! Open your email, click the link, then tap 'Next →'.";
+    } catch (e) {
+      if (e.code === "auth/email-already-in-use") {
+        try {
+          const cred = await signInWithEmailAndPassword(auth, uEmail, "Eleptron@" + uPhone);
+          if (!cred.user.emailVerified) await sendEmailVerification(cred.user);
+          msg.style.color = "#4ade80";
+          msg.innerText = "Link sent! Click the verification link in your email, then tap 'Next →'.";
+        } catch (err2) {
+          msg.style.color = "#f87171"; msg.innerText = "Email already registered. Please go back and Login.";
+        }
+      } else {
+        msg.style.color = "#f87171"; msg.innerText = e.message;
+      }
+    }
+  };
+
+  document.getElementById("ep-reg-next-btn").onclick = async () => {
+    const msg = document.getElementById("ep-reg-msg");
+    const u = auth.currentUser;
+    if (!u) { msg.style.color = "#f87171"; msg.innerText = "Please click 'Verify' next to your Email ID first!"; return; }
+    await u.reload();
+    if (!auth.currentUser.emailVerified) {
+      msg.style.color = "#f87171";
+      msg.innerText = "Email not verified yet! Please open your email inbox and click the link first.";
+      return;
+    }
+    const saved = JSON.parse(localStorage.getItem("ep_pending_reg") || "{}");
+    const uType = saved.userType || document.getElementById("ep-reg-type").value;
+    const uName = saved.name || document.getElementById("ep-reg-name").value.trim();
+    const uPhone = saved.phone || document.getElementById("ep-reg-phone").value.trim();
+    const sid = getSid();
+
+    await setDoc(doc(db, "users", u.uid), {
+      uid: u.uid,
+      userType: uType,
+      name: uName,
+      email: u.email,
+      phone: "+91" + uPhone,
+      activeSessionId: sid,
+      proExpiry: 0,
+      createdAt: serverTimestamp()
+    }, { merge: true });
+
+    localStorage.removeItem("ep_pending_reg");
+    document.getElementById("el-watermark").innerText = u.email + " | +91" + uPhone;
+    lock.style.display = "none";
+  };
+
   onAuthStateChanged(auth, async (u) => {
-    if (!u) { lock.style.display = "flex"; return; }
+    if (!u) {
+      lock.style.display = "flex";
+      window.epShowPage("ep-page-welcome");
+      return;
+    }
     const ref = doc(db, "users", u.uid), snap = await getDoc(ref), sid = getSid();
-    if (snap.exists() && snap.data().phone) {
+    const isGoogleUser = u.providerData.some(p => p.providerId === "google.com");
+
+    if (snap.exists() && snap.data().phone && (u.emailVerified || isGoogleUser)) {
       await setDoc(ref, { activeSessionId: sid }, { merge: true });
       document.getElementById("el-watermark").innerText = u.email + " | " + snap.data().phone;
       lock.style.display = "none";
       onSnapshot(ref, async (s) => {
         if (s.exists() && s.data().activeSessionId !== getSid()) { await signOut(auth); alert("অন্য ডিভাইসে লগইন হয়েছে!"); }
         window.eleptronIsPro = Boolean(s.data()?.proExpiry > Date.now());
+        if (typeof window.renderCurrentView === "function") window.renderCurrentView();
       });
+    } else if (isGoogleUser && (!snap.exists() || !snap.data().phone)) {
+      lock.style.display = "flex";
+      window.epShowPage("ep-page-register");
+      document.getElementById("ep-reg-email").value = u.email || "";
+      document.getElementById("ep-reg-name").value = u.displayName || "";
+      document.getElementById("ep-reg-msg").innerText = "Google verified! Fill your details and tap 'Next →'.";
     } else {
       lock.style.display = "flex";
-      document.getElementById("el-step-login").style.display = "none";
-      document.getElementById("el-step-phone").style.display = "block";
-      document.getElementById("el-save-phone-btn").onclick = async () => {
-        const ph = document.getElementById("el-phone-input").value.trim();
-        if (!/^[6-9]\d{9}$/.test(ph)) { err.innerText = "সঠিক ১০ সংখ্যার নম্বর দিন"; return; }
-        await setDoc(ref, { uid: u.uid, email: u.email, phone: "+91"+ph, activeSessionId: sid, proExpiry: 0, createdAt: serverTimestamp() }, { merge: true });
-        lock.style.display = "none";
-      };
+      window.epShowPage("ep-page-register");
     }
   });
 
@@ -488,4 +723,3 @@ showHome();
 </script>
 </body>
 </html>
-
