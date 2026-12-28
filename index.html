@@ -433,9 +433,6 @@ showHome();
     appId: "1:766856336156:web:04d12133bff19db08da0d9"
   });
 
-    messagingSenderId: "766856336156",
-    appId: "1:766856336156:web:04d12133bff19db08da0d9"
-  });
   const auth = getAuth(app), db = getFirestore(app), provider = new GoogleAuthProvider();
   const lock = document.getElementById("eleptron-lock-screen"), err = document.getElementById("el-err");
   const getSid = () => localStorage.getItem("el_sid") || (localStorage.setItem("el_sid", Date.now()+"-"+Math.random()), localStorage.getItem("el_sid"));
