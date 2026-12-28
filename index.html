@@ -389,6 +389,106 @@ function closeModal() { document.getElementById("proModal").style.display = "non
 applyStaticTranslations();
 showHome();
 </script>
+  <div id="eleptron-lock-screen" style="display:none; position:fixed; inset:0; background:rgba(11,17,30,0.97); z-index:999999; align-items:center; justify-content:center; font-family:sans-serif; color:#f8fafc; padding:16px;">
+  <div style="background:#131c31; border:1px solid #38bdf8; border-radius:16px; max-width:380px; width:100%; padding:24px; text-align:center;">
+    <h2 style="color:#38bdf8; margin:0 0 8px;">Eleptron</h2>
+    <p id="el-sub" style="font-size:13px; color:#94a3b8; margin-bottom:18px;">প্রবেশ করতে Google দিয়ে লগইন করুন</p>
+    <div id="el-step-login">
+      <button type="button" id="el-google-btn" style="width:100%; padding:12px; background:#38bdf8; color:#0b111e; font-weight:bold; border:none; border-radius:10px; font-size:15px; cursor:pointer;">Google দিয়ে লগইন করুন</button>
+    </div>
+    <div id="el-step-phone" style="display:none;">
+      <p style="font-size:13px; color:#cbd5e1; margin-bottom:10px;">আপনার ১০ সংখ্যার মোবাইল নম্বর দিন:</p>
+      <input type="tel" id="el-phone-input" maxlength="10" placeholder="9876543210" style="width:100%; box-sizing:border-box; padding:12px; background:#0b111e; border:1px solid #38bdf8; border-radius:8px; color:#fff; font-size:17px; text-align:center; margin-bottom:12px;" />
+      <button type="button" id="el-save-phone-btn" style="width:100%; padding:12px; background:#38bdf8; color:#0b111e; font-weight:bold; border:none; border-radius:10px; font-size:15px; cursor:pointer;">এগিয়ে যান</button>
+    </div>
+    <p id="el-err" style="color:#f87171; font-size:13px; margin-top:10px;"></p>
+  </div>
+</div>
+
+<div id="el-otp-box" style="display:none; position:fixed; inset:0; background:rgba(11,17,30,0.95); z-index:999998; align-items:center; justify-content:center; font-family:sans-serif; color:#f8fafc; padding:16px;">
+  <div style="background:#131c31; border:1px solid #38bdf8; border-radius:16px; max-width:350px; width:100%; padding:22px; text-align:center;">
+    <h3 style="color:#38bdf8; margin:0 0 8px;">PRO প্যাক আনলক</h3>
+    <p id="el-active-email" style="font-size:12px; color:#94a3b8; margin-bottom:12px;"></p>
+    <input type="tel" id="el-otp-input" maxlength="4" placeholder="4-Digit Code" style="width:160px; padding:10px; background:#0b111e; border:1px solid #38bdf8; border-radius:8px; color:#38bdf8; font-size:20px; font-weight:bold; text-align:center; letter-spacing:4px; margin-bottom:14px;" />
+    <div style="display:flex; gap:8px;">
+      <button type="button" onclick="document.getElementById('el-otp-box').style.display='none'" style="flex:1; padding:10px; background:#1e293b; color:#cbd5e1; border:none; border-radius:8px;">বন্ধ করুন</button>
+      <button type="button" id="el-verify-otp-btn" style="flex:1; padding:10px; background:#38bdf8; color:#0b111e; font-weight:bold; border:none; border-radius:8px;">আনলক</button>
+    </div>
+    <p id="el-otp-msg" style="font-size:13px; margin-top:10px;"></p>
+  </div>
+</div>
+<div id="el-watermark" style="position:fixed; bottom:10px; right:10px; font-size:10px; color:rgba(56,189,248,0.35); pointer-events:none; z-index:99990;"></div>
+<script type="module">
+  const cdn = "https://www" + ".gstatic" + ".com/firebasejs/10.12.2/";
+  const { initializeApp } = await import(cdn + "firebase-app.js");
+  const { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } = await import(cdn + "firebase-auth.js");
+  const { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp } = await import(cdn + "firebase-firestore.js");
+
+  const app = initializeApp({
+    apiKey: "AIzaSyCOTDUchUfnDvwh9b_o-GOQRJ2vbp1jIb4",
+    authDomain: "eleptron96" + ".firebaseapp" + ".com",
+    projectId: "eleptron96",
+    storageBucket: "eleptron96" + ".firebasestorage" + ".app",
+    messagingSenderId: "766856336156",
+    appId: "1:766856336156:web:04d12133bff19db08da0d9"
+  });
+
+    messagingSenderId: "766856336156",
+    appId: "1:766856336156:web:04d12133bff19db08da0d9"
+  });
+  const auth = getAuth(app), db = getFirestore(app), provider = new GoogleAuthProvider();
+  const lock = document.getElementById("eleptron-lock-screen"), err = document.getElementById("el-err");
+  const getSid = () => localStorage.getItem("el_sid") || (localStorage.setItem("el_sid", Date.now()+"-"+Math.random()), localStorage.getItem("el_sid"));
+
+  document.getElementById("el-google-btn").onclick = async () => {
+    localStorage.setItem("el_sid", Date.now()+"-"+Math.random());
+    try { await signInWithPopup(auth, provider); } catch (e) { err.innerText = e.message; }
+  };
+
+  onAuthStateChanged(auth, async (u) => {
+    if (!u) { lock.style.display = "flex"; return; }
+    const ref = doc(db, "users", u.uid), snap = await getDoc(ref), sid = getSid();
+    if (snap.exists() && snap.data().phone) {
+      await setDoc(ref, { activeSessionId: sid }, { merge: true });
+      document.getElementById("el-watermark").innerText = u.email + " | " + snap.data().phone;
+      lock.style.display = "none";
+      onSnapshot(ref, async (s) => {
+        if (s.exists() && s.data().activeSessionId !== getSid()) { await signOut(auth); alert("অন্য ডিভাইসে লগইন হয়েছে!"); }
+        window.eleptronIsPro = Boolean(s.data()?.proExpiry > Date.now());
+      });
+    } else {
+      lock.style.display = "flex";
+      document.getElementById("el-step-login").style.display = "none";
+      document.getElementById("el-step-phone").style.display = "block";
+      document.getElementById("el-save-phone-btn").onclick = async () => {
+        const ph = document.getElementById("el-phone-input").value.trim();
+        if (!/^[6-9]\d{9}$/.test(ph)) { err.innerText = "সঠিক ১০ সংখ্যার নম্বর দিন"; return; }
+        await setDoc(ref, { uid: u.uid, email: u.email, phone: "+91"+ph, activeSessionId: sid, proExpiry: 0, createdAt: serverTimestamp() }, { merge: true });
+        lock.style.display = "none";
+      };
+    }
+  });
+
+  window.openFourDigitOtpBox = () => {
+    if (!auth.currentUser) return;
+    document.getElementById("el-active-email").innerText = auth.currentUser.email;
+    document.getElementById("el-otp-box").style.display = "flex";
+  };
+
+  document.getElementById("el-verify-otp-btn").onclick = async () => {
+    const code = document.getElementById("el-otp-input").value.trim(), msg = document.getElementById("el-otp-msg"), u = auth.currentUser;
+    if (!/^\d{4}$/.test(code) || !u) { msg.innerText = "৪ সংখ্যার কোড দিন"; return; }
+    const cRef = doc(db, "otp_codes", code), cSnap = await getDoc(cRef);
+    if (!cSnap.exists() || cSnap.data().used || (cSnap.data().expiresAt && cSnap.data().expiresAt < Date.now())) {
+      msg.style.color = "#f87171"; msg.innerText = "ভুল বা মেয়াদোত্তীর্ণ কোড!"; return;
+    }
+    const days = Number(cSnap.data().days || 180);
+    await updateDoc(cRef, { used: true, usedBy: u.email });
+    await updateDoc(doc(db, "users", u.uid), { proExpiry: Date.now() + days * 86400000 });
+    msg.style.color = "#4ade80"; msg.innerText = "আনলক সফল!";
+    setTimeout(() => location.reload(), 1200);
+  };
+</script>
 </body>
 </html>
 
