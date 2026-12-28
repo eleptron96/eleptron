@@ -429,10 +429,10 @@ showHome();
 </div>
 
 <!-- 3-STEP ONBOARDING (WELCOME -> LOGIN -> REGISTER) -->
-<div id="eleptron-lock-screen" style="display:flex; position:fixed; inset:0; background:radial-gradient(circle at top, #0f172a, #020617); z-index:999999; flex-direction:column; font-family:system-ui,-apple-system,sans-serif; color:#f8fafc; overflow-y:auto;">
+<div id="eleptron-lock-screen" style="display:flex; position:fixed; inset:0; background:radial-gradient(circle at top, #0f172a, #020617); z-index:999999; flex-direction:column; font-family:system-ui,-apple-system,sans-serif; color:#f8fafc; overflow:hidden; height:100dvh;">
 
   <!-- PAGE 1: WELCOME SCREEN -->
-  <div id="ep-page-welcome" style="min-height:100vh; min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:36px 24px 40px; text-align:center; box-sizing:border-box;">
+  <div id="ep-page-welcome" style="height:100dvh;display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:36px 24px 40px; text-align:center; box-sizing:border-box;">
     <h1 style="font-size:34px; font-weight:800; margin:15px 0 0; background:linear-gradient(to right,#38bdf8,#818cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
       Welcome to Eleptron
     </h1>
@@ -459,13 +459,13 @@ showHome();
       <p style="font-size:21px; font-style:italic; color:#e2e8f0; margin-bottom:28px; font-family:'Brush Script MT','Segoe Script',Georgia,cursive;">
         Education for Everyone
       </p>
-      <button type="button" onclick="if(window.epHandleContinue) epHandleContinue(); else epShowPage('ep-page-login');" style="width:100%; padding:15px; font-size:17px; font-weight:700; color:#fff; background:linear-gradient(135deg,#0284c7,#4f46e5); border:none; border-radius:14px; cursor:pointer; box-shadow:0 8px 22px rgba(2,132,199,0.4);">
+      <button type="button" onclick="if(window.epHandleContinue) epHandleContinue(); else  1. document.getElementById('ep-page-welcome').style.display='none';  document.getElementById('ep-page-login').style.display='flex';   ;" style="width:100%; padding:15px; font-size:17px; font-weight:700; color:#fff; background:linear-gradient(135deg,#0284c7,#4f46e5); border:none; border-radius:14px; cursor:pointer; box-shadow:0 8px 22px rgba(2,132,199,0.4);">
         Continue →
       </button>
     </div>
   </div>
   <!-- PAGE 2: LOGIN SCREEN -->
-  <div id="ep-page-login" style="display:none; min-height:100vh; min-height:100dvh; flex-direction:column; align-items:center; justify-content:space-between; padding:45px 20px 40px; box-sizing:border-box;">
+  <div id="ep-page-login" style="display:none; height:100dvh; flex-direction:column; align-items:center; justify-content:space-between; padding:45px 20px 40px; box-sizing:border-box;">
     <div style="text-align:center; margin-top:10px;">
       <div style="font-size:34px; line-height:1;">⚛️</div>
       <h2 style="font-size:28px; font-weight:800; margin:6px 0 0; background:linear-gradient(to right,#38bdf8,#818cf8); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">Eleptron</h2>
