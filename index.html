@@ -40,16 +40,22 @@ body { font-family: sans-serif; background-color: #0b111e; color: #ffffff; margi
 .pass-btn { background: #059669; color: #fff; border: none; padding: 10px; width: 100%; border-radius: 8px; font-weight: bold; margin-top: 8px; cursor: pointer; font-size: 14px; }
 .close-btn { background: transparent; color: #94a3b8; border: none; margin-top: 12px; font-size: 13px; cursor: pointer; }
   .header { padding-top: max(36px, env(safe-area-inset-top)) !important; }
-
-</style>
-</head>
-<body>
-
 <div class="header">
-<h1>Eleptron</h1>
-<div class="header-right">
-<select id="langSelect" class="lang-select" onchange="changeLanguage(this.value)">
-<option value="bn">বাংলা</option>
+  <div style="display:flex; align-items:center; gap:18px;">
+    <button type="button" onclick="openProfileDrawer()" style="background:#1e293b; border:1px solid #334155; color:#38bdf8; font-size:20px; padding:4px 10px; border-radius:8px; cursor:pointer; line-height:1;">☰</button>
+    <h1>Eleptron</h1>
+  </div>
+  <div class="header-right">
+    <select id="langSelect" class="lang-select" onchange="changeLanguage(this.value)">
+      <option value="bn">বাংলা</option>
+      <option value="en">English</option>
+      <option value="hi">हिन्दी</option>
+    </select>
+  </div>
+</div>
+
+<span class="status-pill" id="sessionStatus" style="position:fixed; bottom:58px; right:12px; z-index:899; box-shadow:0 4px 12px rgba(0,0,0,0.5);">Free Mode</span>
+
 <option value="en">English</option>
 <option value="hi">हिन्दी</option>
 </select>
@@ -383,41 +389,49 @@ function openModal(titleKeyOrText) {
   document.getElementById("modalModelName").textContent = display;
   document.getElementById("proModal").style.display = "flex";
 }
-
-function closeModal() { document.getElementById("proModal").style.display = "none"; }
+   function closeModal() { document.getElementById("proModal").style.display = "none"; }
 
 applyStaticTranslations();
 showHome();
 </script>
-<script>
-// পুরনো verifyCode ও isPro-কে নতুন OTP সিস্টেমের সাথে যুক্ত করা
-verifyCode = function() {
-  var code = document.getElementById("secretCodeInput").value.trim();
-  if (code === OWNER_PASS) {
-    localStorage.setItem("eleptron_24h_time", "owner"); isPro = true; updateStatus(); closeModal(); alert(t("successAdmin")); changeLanguage(curLang);
-  } else if (typeof window.openFourDigitOtpBox === "function") {
-    closeModal();
-    window.openFourDigitOtpBox();
-  } else {
-    alert(t("wrongPass"));
-  }
-};
 
-Object.defineProperty(window, 'isPro', {
-  get: function() { return isUnlocked() || window.eleptronIsPro === true; },
-  set: function(v) { if (v) renderCurrentView(); }
-});
+<!-- LEFT PROFILE DRAWER -->
+<div id="ep-drawer-overlay" onclick="closeProfileDrawer()" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.65); z-index:99995; backdrop-filter:blur(2px);"></div>
 
-function renderCurrentView() {
-  if (view === "home") showHome();
-  else if (view === "classes") showClasses();
-  else if (view === "chapters") showChapters(selClass);
-  else if (view === "models") showModels(selChapKey);
-  else if (view === "pdf") showMaterials();
-  else if (view === "quiz") showQuizzes();
-}
-</script>
+<div id="ep-profile-drawer" style="position:fixed; top:0; left:-290px; width:275px; height:100%; background:#0f172a; border-right:1px solid #334155; z-index:99996; transition:left 0.3s ease; display:flex; flex-direction:column; justify-content:space-between; padding:45px 18px 25px; box-sizing:border-box; color:#f8fafc;">
+  <div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+      <span style="color:#38bdf8; font-weight:800; font-size:18px;">Eleptron Profile</span>
+      <button type="button" onclick="closeProfileDrawer()" style="background:none; border:none; color:#94a3b8; font-size:22px; cursor:pointer;">✕</button>
+    </div>
 
+    <div style="display:flex; flex-direction:column; align-items:center; text-align:center; margin-bottom:22px;">
+      <div style="position:relative; width:84px; height:84px; margin-bottom:10px;">
+        <img id="ep-profile-img" src="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 24 24' fill='%2338bdf8'%3E%3Cpath d='M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 5v3h20v-3c0-3.3-6.7-5-10-5z'/%3E%3C/svg%3E" style="width:84px; height:84px; border-radius:50%; object-fit:cover; border:2px solid #38bdf8; background:#1e293b;">
+        <label for="ep-photo-upload" style="position:absolute; bottom:0; right:0; background:#38bdf8; color:#0f172a; width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:bold; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.5);">📷</label>
+        <input type="file" id="ep-photo-upload" accept="image/*" onchange="uploadProfilePhoto(event)" style="display:none;">
+      </div>
+      <h3 id="ep-drawer-name" style="margin:0; font-size:17px; color:#fff;">Student</h3>
+      <span id="ep-drawer-role" style="font-size:11px; background:rgba(56,189,248,0.15); color:#38bdf8; padding:2px 10px; border-radius:999px; margin-top:4px; border:1px solid rgba(56,189,248,0.3);">Student</span>
+    </div>
+
+    <div style="background:#1e293b; border-radius:12px; padding:14px; display:flex; flex-direction:column; gap:12px; border:1px solid #334155;">
+      <div>
+        <div style="font-size:11px; color:#94a3b8;">Email ID</div>
+        <div id="ep-drawer-email" style="font-size:13px; color:#e2e8f0; word-break:break-all; margin-top:2px;">-</div>
+      </div>
+      <div style="border-top:1px solid #334155; padding-top:10px;">
+        <div style="font-size:11px; color:#94a3b8;">Mobile Number</div>
+        <div id="ep-drawer-phone" style="font-size:13px; color:#e2e8f0; margin-top:2px;">-</div>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" onclick="closeProfileDrawer(); if(window.epLogoutUser) epLogoutUser();" style="width:100%; padding:12px; background:#ef4444; color:#fff; border:none; border-radius:10px; font-size:15px; font-weight:bold; cursor:pointer;">
+    Logout ⏻
+  </button>
+</div>
+ <!-- 3-STEP ONBOARDING (WELCOME -> LOGIN -> REGISTER) -->
 <div id="eleptron-lock-screen" style="display:flex; position:fixed; inset:0; background:radial-gradient(circle at top, #0f172a, #020617); z-index:999999; flex-direction:column; font-family:system-ui,-apple-system,sans-serif; color:#f8fafc; overflow-y:auto;">
 
   <!-- PAGE 1: WELCOME SCREEN -->
@@ -448,7 +462,7 @@ function renderCurrentView() {
       <p style="font-size:21px; font-style:italic; color:#e2e8f0; margin-bottom:28px; font-family:'Brush Script MT','Segoe Script',Georgia,cursive;">
         Education for Everyone
       </p>
-      <button type="button" onclick="epShowPage('ep-page-login')" style="width:100%; padding:15px; font-size:17px; font-weight:700; color:#fff; background:linear-gradient(135deg,#0284c7,#4f46e5); border:none; border-radius:14px; cursor:pointer; box-shadow:0 8px 22px rgba(2,132,199,0.4);">
+      <button type="button" onclick="if(window.epHandleContinue) epHandleContinue(); else epShowPage('ep-page-login');" style="width:100%; padding:15px; font-size:17px; font-weight:700; color:#fff; background:linear-gradient(135deg,#0284c7,#4f46e5); border:none; border-radius:14px; cursor:pointer; box-shadow:0 8px 22px rgba(2,132,199,0.4);">
         Continue →
       </button>
     </div>
@@ -483,6 +497,7 @@ function renderCurrentView() {
       </button>
     </div>
   </div>
+
   <!-- PAGE 3: REGISTRATION SCREEN -->
   <div id="ep-page-register" style="display:none; min-height:100vh; flex-direction:column; align-items:center; padding:25px 20px 45px; box-sizing:border-box;">
     <div style="width:100%; max-width:360px; display:flex; align-items:center; justify-content:flex-start;">
@@ -524,12 +539,6 @@ function renderCurrentView() {
   </div>
 </div>
 
-<style>
-@keyframes epSpin1 { 0% { transform:rotate(30deg) rotateZ(0deg); } 100% { transform:rotate(30deg) rotateZ(360deg); } }
-@keyframes epSpin2 { 0% { transform:rotate(-30deg) rotateZ(0deg); } 100% { transform:rotate(-30deg) rotateZ(-360deg); } }
-@keyframes epSpin3 { 0% { transform:rotate(90deg) rotateZ(0deg); } 100% { transform:rotate(90deg) rotateZ(360deg); } }
-</style>
-
 <div id="el-otp-box" style="display:none; position:fixed; inset:0; background:rgba(11,17,30,0.95); z-index:999998; align-items:center; justify-content:center; font-family:sans-serif; color:#f8fafc; padding:16px;">
   <div style="background:#131c31; border:1px solid #38bdf8; border-radius:16px; max-width:350px; width:100%; padding:22px; text-align:center;">
     <h3 style="color:#38bdf8; margin:0 0 8px;">PRO প্যাক আনলক</h3>
@@ -543,14 +552,79 @@ function renderCurrentView() {
   </div>
 </div>
 
-<div id="el-watermark" style="position:fixed; bottom:62px; right:12px; font-size:10px; color:rgba(56,189,248,0.38); pointer-events:none; z-index:99990;"></div>
+<style>
+@keyframes epSpin1 { 0% { transform:rotate(30deg) rotateZ(0deg); } 100% { transform:rotate(30deg) rotateZ(360deg); } }
+@keyframes epSpin2 { 0% { transform:rotate(-30deg) rotateZ(0deg); } 100% { transform:rotate(-30deg) rotateZ(-360deg); } }
+@keyframes epSpin3 { 0% { transform:rotate(90deg) rotateZ(0deg); } 100% { transform:rotate(90deg) rotateZ(360deg); } }
+</style>
 <script>
+verifyCode = function() {
+  var code = document.getElementById("secretCodeInput").value.trim();
+  if (code === OWNER_PASS) {
+    localStorage.setItem("eleptron_24h_time", "owner"); isPro = true; updateStatus(); closeModal(); alert(t("successAdmin")); changeLanguage(curLang);
+  } else if (typeof window.openFourDigitOtpBox === "function") {
+    closeModal();
+    window.openFourDigitOtpBox();
+  } else {
+    alert(t("wrongPass"));
+  }
+};
+
+Object.defineProperty(window, 'isPro', {
+  get: function() { return isUnlocked() || window.eleptronIsPro === true; },
+  set: function(v) { if (v) renderCurrentView(); }
+});
+
+function renderCurrentView() {
+  if (view === "home") showHome();
+  else if (view === "classes") showClasses();
+  else if (view === "chapters") showChapters(selClass);
+  else if (view === "models") showModels(selChapKey);
+  else if (view === "pdf") showMaterials();
+  else if (view === "quiz") showQuizzes();
+}
+
 window.epShowPage = function(pageId) {
   ['ep-page-welcome', 'ep-page-login', 'ep-page-register'].forEach(function(id) {
     var el = document.getElementById(id);
     if (el) el.style.display = (id === pageId) ? 'flex' : 'none';
   });
 };
+
+function openProfileDrawer() {
+  document.getElementById("ep-drawer-overlay").style.display = "block";
+  document.getElementById("ep-profile-drawer").style.left = "0px";
+}
+
+function closeProfileDrawer() {
+  document.getElementById("ep-drawer-overlay").style.display = "none";
+  document.getElementById("ep-profile-drawer").style.left = "-290px";
+}
+
+function uploadProfilePhoto(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var img = new Image();
+    img.onload = function() {
+      var canvas = document.createElement("canvas");
+      canvas.width = 160; canvas.height = 160;
+      var ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, 160, 160);
+      var dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+      document.getElementById("ep-profile-img").src = dataUrl;
+      localStorage.setItem("eleptron_user_avatar", dataUrl);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+(function() {
+  var savedAvatar = localStorage.getItem("eleptron_user_avatar");
+  if (savedAvatar) document.getElementById("ep-profile-img").src = savedAvatar;
+})();
 </script>
 <script type="module">
   const cdn = "https://www" + ".gstatic" + ".com/firebasejs/10.12.2/";
@@ -570,6 +644,22 @@ window.epShowPage = function(pageId) {
   const auth = getAuth(app), db = getFirestore(app), provider = new GoogleAuthProvider();
   const lock = document.getElementById("eleptron-lock-screen"), err = document.getElementById("el-err");
   const getSid = () => localStorage.getItem("el_sid") || (localStorage.setItem("el_sid", Date.now()+"-"+Math.random()), localStorage.getItem("el_sid"));
+  let epIsUserReady = false;
+
+  window.epHandleContinue = () => {
+    if (epIsUserReady) {
+      lock.style.display = "none";
+    } else {
+      window.epShowPage("ep-page-login");
+    }
+  };
+
+  window.epLogoutUser = async () => {
+    await signOut(auth);
+    epIsUserReady = false;
+    lock.style.display = "flex";
+    window.epShowPage("ep-page-welcome");
+  };
 
   document.getElementById("el-google-btn").onclick = async () => {
     localStorage.setItem("el_sid", Date.now()+"-"+Math.random());
@@ -667,12 +757,17 @@ window.epShowPage = function(pageId) {
     }, { merge: true });
 
     localStorage.removeItem("ep_pending_reg");
-    document.getElementById("el-watermark").innerText = u.email + " | +91" + uPhone;
+    document.getElementById("ep-drawer-name").innerText = uName;
+    document.getElementById("ep-drawer-role").innerText = uType;
+    document.getElementById("ep-drawer-email").innerText = u.email;
+    document.getElementById("ep-drawer-phone").innerText = "+91" + uPhone;
+    epIsUserReady = true;
     lock.style.display = "none";
   };
 
   onAuthStateChanged(auth, async (u) => {
     if (!u) {
+      epIsUserReady = false;
       lock.style.display = "flex";
       window.epShowPage("ep-page-welcome");
       return;
@@ -682,20 +777,25 @@ window.epShowPage = function(pageId) {
 
     if (snap.exists() && snap.data().phone && (u.emailVerified || isGoogleUser)) {
       await setDoc(ref, { activeSessionId: sid }, { merge: true });
-      document.getElementById("el-watermark").innerText = u.email + " | " + snap.data().phone;
-      lock.style.display = "none";
+      document.getElementById("ep-drawer-name").innerText = snap.data().name || u.displayName || "Eleptron User";
+      document.getElementById("ep-drawer-role").innerText = snap.data().userType || "Student";
+      document.getElementById("ep-drawer-email").innerText = u.email || "-";
+      document.getElementById("ep-drawer-phone").innerText = snap.data().phone || "-";
+      epIsUserReady = true;
       onSnapshot(ref, async (s) => {
         if (s.exists() && s.data().activeSessionId !== getSid()) { await signOut(auth); alert("অন্য ডিভাইসে লগইন হয়েছে!"); }
         window.eleptronIsPro = Boolean(s.data()?.proExpiry > Date.now());
         if (typeof window.renderCurrentView === "function") window.renderCurrentView();
       });
     } else if (isGoogleUser && (!snap.exists() || !snap.data().phone)) {
+      epIsUserReady = false;
       lock.style.display = "flex";
       window.epShowPage("ep-page-register");
       document.getElementById("ep-reg-email").value = u.email || "";
       document.getElementById("ep-reg-name").value = u.displayName || "";
       document.getElementById("ep-reg-msg").innerText = "Google verified! Fill your details and tap 'Next →'.";
     } else {
+      epIsUserReady = false;
       lock.style.display = "flex";
       window.epShowPage("ep-page-register");
     }
